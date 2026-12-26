@@ -9,7 +9,7 @@ Example:
 
     tts = TamountTTS.from_pretrained("noname19x/Tamount-TTS-rif")
     tts.synthesize(
-        "أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.",
+        "أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب.",
         ref_audio="ref.wav",
         ref_text="Mliḥ tiwecca ɣari lxedmet zic u zemmaɣ ca ɣejdsa",
         output="out.wav",

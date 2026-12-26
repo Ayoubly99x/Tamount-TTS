@@ -478,11 +478,11 @@
             <span class="script-badge">حروف عربية ← ريفي</span>
           </div>
           <div class="scene-badge">أمازيغية مكتوبة بحروف عربية (تحويل تلقائي)</div>
-          <div class="amz-text arabic-script" dir="rtl">أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, ṯarifit ḏ ṯuṯlayṯ n ṯamurṯ nneɣ.</code></div>
+          <div class="amz-text arabic-script" dir="rtl">أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب.</div>
+          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, ṯarifit ḏ ṯuṯlayṯ n imaziɣn n cmal n lemeɣrib.</code></div>
           <div class="ar-trans" dir="rtl">
             <span class="ar-lbl">الترجمة العربية</span>
-            <p>مرحباً، الريفية هي لغة وطننا (كُتبت بالحروف العربية وحوّلها المحرّك تلقائياً).</p>
+            <p>مرحباً، الريفية هي لغة أمازيغ شمال المغرب (كُتبت بالحروف العربية وحوّلها المحرّك تلقائياً).</p>
           </div>
           
             <div class="player-box pending">
@@ -499,11 +499,11 @@
             <span class="script-badge">ⵜⵉⴼⵉⵏⴰⵖ Tifinagh</span>
           </div>
           <div class="scene-badge">تحويل تلقائي من تيفيناغ (tamount_lang)</div>
-          <div class="amz-text tifinagh" dir="ltr">ⴰⵣⵓⵍ, ⵜⴰⵎⴰⵣⵉⵖⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵜⵎⵓⵔⵜ ⵏⵏⵖ.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, tamaziɣt d tutlayt n tmurt nnɣ.</code></div>
+          <div class="amz-text tifinagh" dir="ltr">ⴰⵣⵓⵍ, ⵜⴰⵔⵉⴼⵉⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵉⵎⴰⵣⵉⵖⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⵖⵔⵉⴱ.</div>
+          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, tarifit d tutlayt n imaziɣn n camal n lmɣrib.</code></div>
           <div class="ar-trans" dir="rtl">
             <span class="ar-lbl">الترجمة العربية</span>
-            <p>مرحباً، الأمازيغية هي لغة وطننا (كُتبت بتيفيناغ وحُوّلت ونُطقت تلقائياً).</p>
+            <p>مرحباً، الريفية هي لغة أمازيغ شمال المغرب (كُتبت بتيفيناغ وحُوّلت ونُطقت تلقائياً).</p>
           </div>
           
             <div class="player-box pending">
@@ -545,7 +545,7 @@ tts = TamountTTS.from_pretrained("noname19x/Tamount-TTS-rif")
 
 # Works with Latin, Arabic-script Tarifit, Tifinagh, numbers &amp; code-switching:
 tts.synthesize(
-    "أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.",
+    "أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب.",
     ref_audio="reference.wav",
     ref_text="Mliḥ tiwecca ɣari lxedmet zic u zemmaɣ ca ɣejdsa",
     output="out_rif.wav",

@@ -41,8 +41,8 @@
 | Input Type | What You Write | Automatic `tamount_lang` Output |
 |---|---|---|
 | **Amazigh Latin** | `Ṣṣbeḥ zic, qber ad d-tali tfuct, ṛuḥeɣ ɣa ssuq.` | `Ṣṣbeḥ zic, qber ad d-tali tfuct, ṛuḥeɣ ɣa ssuq.` |
-| **Arabic Script** | `أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.` | `azul, ṯarifit ḏ ṯuṯlayṯ n ṯamurṯ nneɣ.` |
-| **Tifinagh (`ⵜⵉⴼⵉⵏⴰⵖ`)** | `ⴰⵣⵓⵍ, ⵜⴰⵎⴰⵣⵉⵖⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵜⵎⵓⵔⵜ ⵏⵏⵖ.` | `azul, tamaziɣt d tutlayt n tmurt nnɣ.` |
+| **Arabic Script** | `أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب.` | `azul, ṯarifit ḏ ṯuṯlayṯ n imaziɣn n cmal n lemeɣrib.` |
+| **Tifinagh (`ⵜⵉⴼⵉⵏⴰⵖ`)** | `ⴰⵣⵓⵍ, ⵜⴰⵔⵉⴼⵉⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵉⵎⴰⵣⵉⵖⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⵖⵔⵉⴱ.` | `azul, tarifit d tutlayt n imaziɣn n camal n lmɣrib.` |
 | **Numbers & Time** | `Ɣer-i 5 n yidlisen d 536 n tesniwin, u ad d-yas ɣer 3:30.` | `Ɣer-i xemsa n yidlisen d xemsmya u setta u tlatin n tesniwin, u ad d-yas ɣer tlata u neṣṣ.` |
 | **Abbreviations** | `Azen-iyi afaylu n PDF di USB bac ad nseqdec API n AI.` | `Azen-iyi afaylu n pi di ef di yu es bi bac ad nseqdec ey pi ay n ay ay.` |
 | **Code-Switching** | `[rif]Azul, ad nebdu[/rif] [en]the meeting at 3:30[/en] [rif]s lferḥ.[/rif]` | `Azul, ad nebdu the meeting at three thirty s lferḥ.` |
@@ -83,8 +83,8 @@ tts.synthesize(
 )
 
 # 2) Arabic-script Tarifit or Tifinagh — auto-converted via tamount_lang!
-tts.synthesize("أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.", ref_audio=ref_audio, ref_text=ref_text, output="out_ar.wav")
-tts.synthesize("ⴰⵣⵓⵍ, ⵜⴰⵎⴰⵣⵉⵖⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵜⵎⵓⵔⵜ ⵏⵏⵖ.", ref_audio=ref_audio, ref_text=ref_text, output="out_tif.wav")
+tts.synthesize("أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب.", ref_audio=ref_audio, ref_text=ref_text, output="out_ar.wav")
+tts.synthesize("ⴰⵣⵓⵍ, ⵜⴰⵔⵉⴼⵉⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵉⵎⴰⵣⵉⵖⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⵖⵔⵉⴱ.", ref_audio=ref_audio, ref_text=ref_text, output="out_tif.wav")
 
 # 3) Long-form synthesis & streaming
 for sr, chunk in tts.stream(long_paragraph, ref_audio=ref_audio, ref_text=ref_text):
@@ -99,7 +99,7 @@ python speak_local.py \
   --model-dir noname19x/Tamount-TTS-rif \
   --device auto --lang rif \
   --ref my_reference.wav \
-  --text "أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ." \
+  --text "أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب." \
   --output out_rif.wav
 ```
 
