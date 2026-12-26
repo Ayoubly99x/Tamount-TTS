@@ -1,0 +1,20 @@
+Apache License, Version 2.0 (Utilities & Code)
+Copyright 2026 Ayoubly99x
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use the Tamount-TTS source code utilities in this repository
+except in compliance with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+
+---
+IMPORTANT NOTICE REGARDING MODEL WEIGHTS (Hosted on Hugging Face):
+The fine-tuned merged model weights hosted at
+https://huggingface.co/noname19x/Tamount-TTS-rif are derived from
+k2-fsa/OmniVoice and inherit the upstream CC-BY-NC-4.0 (non-commercial)
+pre-trained weights license and the Boson Higgs Audio 2 Community License
+Agreement for the bundled audio_tokenizer/.

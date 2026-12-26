@@ -1,0 +1,178 @@
+{
+  "PDF": {
+    "rif": "pi di ef",
+    "shi": "pi di ef",
+    "tzm": "pi di ef",
+    "ary": "بي دي إف",
+    "ar": "بي دي إف",
+    "en": "P D F"
+  },
+  "USB": {
+    "rif": "yu es bi",
+    "shi": "yu es bi",
+    "tzm": "yu es bi",
+    "ary": "يو إس بي",
+    "ar": "يو إس بي",
+    "en": "U S B"
+  },
+  "AI": {
+    "rif": "ay ay",
+    "shi": "ay ay",
+    "tzm": "ay ay",
+    "ary": "آي آي",
+    "ar": "الذكاء الاصطناعي",
+    "en": "A I"
+  },
+  "API": {
+    "rif": "ey pi ay",
+    "shi": "ey pi ay",
+    "tzm": "ey pi ay",
+    "ary": "أي بي آي",
+    "ar": "إيه بي آي",
+    "en": "A P I"
+  },
+  "URL": {
+    "rif": "yu ar el",
+    "shi": "yu ar el",
+    "tzm": "yu ar el",
+    "ary": "يو آر إل",
+    "ar": "يو آر إل",
+    "en": "U R L"
+  },
+  "HTML": {
+    "rif": "eytc ti em el",
+    "shi": "eytc ti em el",
+    "tzm": "eytc ti em el",
+    "ary": "إتش تي إم إل",
+    "ar": "إتش تي إم إل",
+    "en": "H T M L"
+  },
+  "JSON": {
+    "rif": "jeyson",
+    "shi": "jeyson",
+    "tzm": "jeyson",
+    "ary": "جيسون",
+    "ar": "جيسون",
+    "en": "jay son"
+  },
+  "TTS": {
+    "rif": "ti ti es",
+    "shi": "ti ti es",
+    "tzm": "ti ti es",
+    "ary": "تي تي إس",
+    "ar": "تي تي إس",
+    "en": "T T S"
+  },
+  "ASR": {
+    "rif": "ey es ar",
+    "shi": "ey es ar",
+    "tzm": "ey es ar",
+    "ary": "أي إس آر",
+    "ar": "إيه إس آر",
+    "en": "A S R"
+  },
+  "GPU": {
+    "rif": "ji pi yu",
+    "shi": "ji pi yu",
+    "tzm": "ji pi yu",
+    "ary": "جي بي يو",
+    "ar": "جي بي يو",
+    "en": "G P U"
+  },
+  "CPU": {
+    "rif": "si pi yu",
+    "shi": "si pi yu",
+    "tzm": "si pi yu",
+    "ary": "سي بي يو",
+    "ar": "سي بي يو",
+    "en": "C P U"
+  },
+  "RAM": {
+    "rif": "ram",
+    "shi": "ram",
+    "tzm": "ram",
+    "ary": "الرام",
+    "ar": "الرام",
+    "en": "ram"
+  },
+  "TV": {
+    "rif": "ti vi",
+    "shi": "ti vi",
+    "tzm": "ti vi",
+    "ary": "تي في",
+    "ar": "التلفاز",
+    "en": "T V"
+  },
+  "GPS": {
+    "rif": "ji pi es",
+    "shi": "ji pi es",
+    "tzm": "ji pi es",
+    "ary": "جي بي إس",
+    "ar": "جي بي إس",
+    "en": "G P S"
+  },
+  "SMS": {
+    "rif": "es em es",
+    "shi": "es em es",
+    "tzm": "es em es",
+    "ary": "إس إم إس",
+    "ar": "إس إم إس",
+    "en": "S M S"
+  },
+  "VIP": {
+    "rif": "vi ay pi",
+    "shi": "vi ay pi",
+    "tzm": "vi ay pi",
+    "ary": "في آي بي",
+    "ar": "في آي بي",
+    "en": "V I P"
+  },
+  "WiFi": {
+    "rif": "way fay",
+    "shi": "way fay",
+    "tzm": "way fay",
+    "ary": "الويفي",
+    "ar": "الواي فاي",
+    "en": "wi fi"
+  },
+  "PIN": {
+    "rif": "pin",
+    "shi": "pin",
+    "tzm": "pin",
+    "ary": "الكود بين",
+    "ar": "رمز بين",
+    "en": "P I N"
+  },
+  "SIM": {
+    "rif": "sim",
+    "shi": "sim",
+    "tzm": "sim",
+    "ary": "لاكارط سيم",
+    "ar": "شريحة سيم",
+    "en": "sim"
+  },
+  "IRCAM": {
+    "rif": "irkam",
+    "shi": "irkam",
+    "tzm": "irkam",
+    "ary": "إيركام",
+    "ar": "إيركام",
+    "en": "irkam"
+  },
+  "ONCF": {
+    "rif": "o en si ef",
+    "shi": "o en si ef",
+    "tzm": "o en si ef",
+    "ary": "أو إن سي إف",
+    "ar": "أو إن سي إف",
+    "en": "O N C F"
+  },
+  "CNSS": {
+    "rif": "si en es es",
+    "shi": "si en es es",
+    "tzm": "si en es es",
+    "ary": "لاسي إين إيس إيس",
+    "ar": "الصندوق الوطني للضمان الاجتماعي",
+    "en": "C N S S"
+  }
+}

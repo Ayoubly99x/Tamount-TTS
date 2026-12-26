@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "global": {
+    "WhatsApp": "watsap",
+    "YouTube": "yutyub",
+    "Google": "gugel",
+    "iPhone": "ayfon",
+    "Facebook": "feysbuk"
+  },
+  "rif": {
+    "Nador": "nnaḍor",
+    "Al Hoceima": "lḥusima",
+    "Melilla": "mlilya",
+    "Taza": "taza",
+    "Berkane": "berkan"
+  },
+  "shi": {
+    "Agadir": "agadir",
+    "Taroudant": "tarudant",
+    "Tiznit": "tiznit",
+    "Marrakech": "merrakec"
+  },
+  "tzm": {
+    "Khenifra": "xnifra",
+    "Azrou": "aẓru",
+    "Midelt": "midelt",
+    "Ifrane": "ifran"
+  }
+}

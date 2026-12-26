@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ⵣ Tamount-TTS — Tarifit (Rifian Amazigh) Open-Weights TTS Demo</title>
+  <meta name="description" content="Open-weights zero-shot voice cloning Text-to-Speech model for Tarifit (Rifian Amazigh) with 3-script input (Latin, Tifinagh, Arabic) and code-switching." />
+  <meta property="og:title" content="ⵣ Tamount-TTS — Tarifit Amazigh TTS" />
+  <meta property="og:description" content="Zero-shot voice cloning for Tarifit (rif). Write in Latin, Tifinagh, or Arabic script — spoken naturally." />
+  <meta property="og:image" content="https://ayoubly99x.github.io/Tamount-TTS/assets/banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@400;600;700;800&family=Noto+Sans+Tifinagh&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080d18;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.82);
+      --border: rgba(148, 163, 184, 0.18);
+      --gold: #facc15;
+      --gold-soft: #fde68a;
+      --amber: #d97706;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% 0%, rgba(250, 204, 21, 0.12), transparent 60%),
+        radial-gradient(800px 500px at 88% 12%, rgba(16, 185, 129, 0.13), transparent 62%),
+        linear-gradient(180deg, #070b14 0%, #0d1526 50%, #080d18 100%);
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+    .banner-frame {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid rgba(250, 204, 21, 0.42);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(250, 204, 21, 0.08);
+      margin-bottom: 26px;
+      background: #14110e;
+    }
+    .banner-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+    .hero h1 .yaz {
+      color: var(--gold);
+      font-family: 'Noto Sans Tifinagh', 'Ebrima', sans-serif;
+      margin-right: 8px;
+    }
+    .subtitle {
+      font-size: 1.12rem;
+      color: #cbd5e1;
+      max-width: 780px;
+      margin: 0 auto 10px;
+    }
+    .subtitle-ar {
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      font-size: 1.05rem;
+      color: var(--gold-soft);
+      max-width: 780px;
+      margin: 0 auto 22px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0b1120;
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.28);
+    }
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+    .btn-secondary:hover { border-color: var(--gold); }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.86rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    .status-pill.live {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .status-pill.preview {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      color: var(--gold-soft);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 44px 0 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+    .section-title .ar-h {
+      font-family: 'Cairo', sans-serif;
+      color: var(--gold-soft);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+    .feat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .feat h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--gold-soft);
+    }
+    .feat p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .samples-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .sample-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease;
+    }
+    .sample-card:hover { border-color: rgba(250, 204, 21, 0.45); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .voice-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .num-dot {
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 8px;
+      padding: 1px 8px;
+      font-size: 0.8rem;
+      font-family: 'Inter', monospace;
+    }
+    .voice-en { color: var(--muted); font-weight: 500; font-size: 0.86rem; }
+    .script-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-family: 'Cairo', 'Inter', 'Noto Sans Tifinagh', sans-serif;
+    }
+    .scene-badge {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-align: right;
+      direction: rtl;
+    }
+    .amz-text {
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(2, 6, 23, 0.55);
+      border-left: 4px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    .amz-text.tifinagh {
+      font-family: 'Noto Sans Tifinagh', 'Ebrima', sans-serif;
+      font-size: 1.48rem;
+      letter-spacing: 0.03em;
+    }
+    .amz-text.arabic-script {
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      font-size: 1.4rem;
+      border-left: none;
+      border-right: 4px solid var(--gold);
+    }
+    .norm-pill {
+      font-size: 0.88rem;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px dashed rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+    .norm-lbl { font-weight: 700; color: var(--emerald); margin-right: 6px; }
+    .norm-pill code { font-family: ui-monospace, Consolas, monospace; color: #d1fae5; }
+    .ar-trans {
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      background: rgba(30, 41, 59, 0.55);
+      border-right: 3px solid rgba(250, 204, 21, 0.75);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .ar-lbl {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .ar-trans p { margin: 0; font-size: 0.98rem; color: #e2e8f0; }
+
+    .player-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .player-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+      direction: rtl;
+    }
+    .gen-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+    audio {
+      width: 100%;
+      height: 40px;
+      border-radius: 10px;
+    }
+    .ref-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .ref-tag {
+      display: block;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.82rem;
+      color: #67e8f9;
+      margin-bottom: 6px;
+      direction: rtl;
+    }
+    .player-box.pending {
+      text-align: center;
+      font-family: 'Cairo', sans-serif;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .code-card {
+      position: relative;
+      background: #040812;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+    .code-card pre {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      line-height: 1.55;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(250, 204, 21, 0.28); }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--gold-soft); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="banner-frame">
+        <img src="./assets/banner.jpg" alt="Tamount-TTS Banner — Tarifit Amazigh TTS" />
+      </div>
+      <h1><span class="yaz">ⵣ</span>Tamount-TTS</h1>
+      <p class="subtitle">
+        Open-Weights Text-to-Speech &amp; Zero-Shot Voice Cloning for <strong>Tarifit (Rifian Amazigh)</strong>,
+        with 3-Script Input (Latin · ⵜⵉⴼⵉⵏⴰⵖ · Arabic) and Code-Switching.
+      </p>
+      <p class="subtitle-ar" dir="rtl">
+        نموذج مفتوح الأوزان لتحويل النص إلى كلام واستنساخ الأصوات باللهجة الأمازيغية الريفية — اكتب له باللاتينية أو بتيفيناغ أو حتى بالحروف العربية مع الأرقام والاختصارات، وينطقها بلكنة ريفية طبيعية.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">🤗 Hugging Face Model</a>
+        <a class="btn btn-secondary" href="https://colab.research.google.com/github/Ayoubly99x/Tamount-TTS/blob/main/notebooks/Tamount_TTS_Gradio_Demo.ipynb" target="_blank" rel="noopener">🚀 Open in Google Colab</a>
+        <a class="btn btn-secondary" href="https://github.com/Ayoubly99x/Tamount-TTS" target="_blank" rel="noopener">💻 GitHub Repository</a>
+      </div>
+      <div class="status-pill preview">● <span dir="ltr">Demo Page Ready</span> · <span dir="rtl">أضف حزمة Colab 06 لتفعيل الصوتيات الحية فوراً</span></div>
+    </section>
+
+    <div class="section-title">
+      <h2>✨ Key Capabilities</h2>
+      <span class="ar-h" dir="rtl">أبرز مميزات النموذج</span>
+    </div>
+    <section class="features-grid">
+      <div class="feat">
+        <h3>🎯 Tarifit-First (rif)</h3>
+        <p>Fine-tuned from k2-fsa/OmniVoice specifically on Rifian Amazigh with <code>language=None</code> to preserve authentic Rifian accent.</p>
+      </div>
+      <div class="feat">
+        <h3>✍️ 3-Script Input (tamount_lang)</h3>
+        <p>Write in Amazigh Latin, Tifinagh (ⵜⵉⴼⵉⵏⴰⵖ), or Arabic letters (أزول، ثاريفيت...) — auto-converted before synthesis.</p>
+      </div>
+      <div class="feat">
+        <h3>🧬 Zero-Shot Voice Cloning</h3>
+        <p>Clone any voice from 3–10 seconds of clean reference audio + transcript. Demo clips use synthetic non-real voices only.</p>
+      </div>
+      <div class="feat">
+        <h3>🔢 Numbers, Time &amp; Code-Switching</h3>
+        <p>Verbalizes numbers, years, and times into Tarifit words, expands PDF/USB/AI abbreviations, and routes mixed-language spans.</p>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <h2>🎧 Audio Samples</h2>
+      <span class="ar-h" dir="rtl">عينات صوتية بأصوات افتراضية (رجل + امرأة)</span>
+    </div>
+    <section class="samples-grid">
+      
+        <article class="sample-card" data-script="latin">
+          <div class="card-top">
+            <div class="voice-chip">
+              <span class="num-dot">01</span>
+              <span>صوت ذكوري افتراضي</span>
+              <span class="voice-en">· Synthetic Male Voice</span>
+            </div>
+            <span class="script-badge">Amazigh Latin</span>
+          </div>
+          <div class="scene-badge">استنساخ صوتي · الريفية باللاتينية</div>
+          <div class="amz-text" dir="ltr">Azul xawem! Nekk d Tamount, amsawal amezwaru s tmaziɣt n Arrif.</div>
+          
+          <div class="ar-trans" dir="rtl">
+            <span class="ar-lbl">الترجمة العربية</span>
+            <p>مرحباً بكم! أنا تامونت، نموذج الذكاء الاصطناعي للصوت بالأمازيغية الريفية.</p>
+          </div>
+          
+            <div class="player-box pending">
+              <span class="pending-note">⏳ العينة الصوتية ستُضاف تلقائياً فور تشغيل <code>build_github_repo.py --pack Tamount_Showcase_Pack.zip</code></span>
+            </div>
+        </article>
+        <article class="sample-card" data-script="latin">
+          <div class="card-top">
+            <div class="voice-chip">
+              <span class="num-dot">02</span>
+              <span>صوت أنثوي افتراضي</span>
+              <span class="voice-en">· Synthetic Female Voice</span>
+            </div>
+            <span class="script-badge">Amazigh Latin</span>
+          </div>
+          <div class="scene-badge">سرد قصصي طبيعي · الريفية</div>
+          <div class="amz-text" dir="ltr">Ṣṣbeḥ zic, qber ad d-tali tfuct, ṛuḥeɣ ɣa ssuq ameqqṛan ad sɣeɣ iserman d weɣṛum.</div>
+          
+          <div class="ar-trans" dir="rtl">
+            <span class="ar-lbl">الترجمة العربية</span>
+            <p>في الصباح الباكر، قبل شروق الشمس، ذهبت إلى السوق الكبير لأشتري السمك والخبز.</p>
+          </div>
+          
+            <div class="player-box pending">
+              <span class="pending-note">⏳ العينة الصوتية ستُضاف تلقائياً فور تشغيل <code>build_github_repo.py --pack Tamount_Showcase_Pack.zip</code></span>
+            </div>
+        </article>
+        <article class="sample-card" data-script="arabic">
+          <div class="card-top">
+            <div class="voice-chip">
+              <span class="num-dot">03</span>
+              <span>صوت ذكوري افتراضي</span>
+              <span class="voice-en">· Synthetic Male Voice</span>
+            </div>
+            <span class="script-badge">حروف عربية ← ريفي</span>
+          </div>
+          <div class="scene-badge">أمازيغية مكتوبة بحروف عربية (تحويل تلقائي)</div>
+          <div class="amz-text arabic-script" dir="rtl">أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.</div>
+          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, ṯarifit ḏ ṯuṯlayṯ n ṯamurṯ nneɣ.</code></div>
+          <div class="ar-trans" dir="rtl">
+            <span class="ar-lbl">الترجمة العربية</span>
+            <p>مرحباً، الريفية هي لغة وطننا (كُتبت بالحروف العربية وحوّلها المحرّك تلقائياً).</p>
+          </div>
+          
+            <div class="player-box pending">
+              <span class="pending-note">⏳ العينة الصوتية ستُضاف تلقائياً فور تشغيل <code>build_github_repo.py --pack Tamount_Showcase_Pack.zip</code></span>
+            </div>
+        </article>
+        <article class="sample-card" data-script="tifinagh">
+          <div class="card-top">
+            <div class="voice-chip">
+              <span class="num-dot">04</span>
+              <span>صوت أنثوي افتراضي</span>
+              <span class="voice-en">· Synthetic Female Voice</span>
+            </div>
+            <span class="script-badge">ⵜⵉⴼⵉⵏⴰⵖ Tifinagh</span>
+          </div>
+          <div class="scene-badge">تحويل تلقائي من تيفيناغ (tamount_lang)</div>
+          <div class="amz-text tifinagh" dir="ltr">ⴰⵣⵓⵍ, ⵜⴰⵎⴰⵣⵉⵖⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵜⵎⵓⵔⵜ ⵏⵏⵖ.</div>
+          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, tamaziɣt d tutlayt n tmurt nnɣ.</code></div>
+          <div class="ar-trans" dir="rtl">
+            <span class="ar-lbl">الترجمة العربية</span>
+            <p>مرحباً، الأمازيغية هي لغة وطننا (كُتبت بتيفيناغ وحُوّلت ونُطقت تلقائياً).</p>
+          </div>
+          
+            <div class="player-box pending">
+              <span class="pending-note">⏳ العينة الصوتية ستُضاف تلقائياً فور تشغيل <code>build_github_repo.py --pack Tamount_Showcase_Pack.zip</code></span>
+            </div>
+        </article>
+        <article class="sample-card" data-script="latin">
+          <div class="card-top">
+            <div class="voice-chip">
+              <span class="num-dot">05</span>
+              <span>صوت ذكوري افتراضي</span>
+              <span class="voice-en">· Synthetic Male Voice</span>
+            </div>
+            <span class="script-badge">Amazigh Latin</span>
+          </div>
+          <div class="scene-badge">تفقيط الأرقام والساعات تلقائياً</div>
+          <div class="amz-text" dir="ltr">Ɣer-i 5 n yidlisen d 536 n tesniwin, u ad d-yas ɣer 3:30.</div>
+          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>Ɣer-i xemsa n yidlisen d xemsmya u setta u tlatin n tesniwin, u ad d-yas ɣer tlata u neṣṣ.</code></div>
+          <div class="ar-trans" dir="rtl">
+            <span class="ar-lbl">الترجمة العربية</span>
+            <p>عندي 5 كتب و536 صفحة، وسيأتي عند الساعة 3:30 (تُفَقَّط الأرقام تلقائياً بالريفية).</p>
+          </div>
+          
+            <div class="player-box pending">
+              <span class="pending-note">⏳ العينة الصوتية ستُضاف تلقائياً فور تشغيل <code>build_github_repo.py --pack Tamount_Showcase_Pack.zip</code></span>
+            </div>
+        </article>
+    </section>
+
+    <div class="section-title">
+      <h2>🚀 Quickstart</h2>
+      <span class="ar-h" dir="rtl">التشغيل السريع في Python</span>
+    </div>
+    <div class="code-card">
+      <button class="copy-btn" onclick="copyCode('qs-code', this)">Copy</button>
+      <pre id="qs-code">from tamount_tts import TamountTTS
+
+tts = TamountTTS.from_pretrained("noname19x/Tamount-TTS-rif")
+
+# Works with Latin, Arabic-script Tarifit, Tifinagh, numbers &amp; code-switching:
+tts.synthesize(
+    "أزول، ثاريفيت ذ ثوثلايث ن ثامورث نغ.",
+    ref_audio="reference.wav",
+    ref_text="Mliḥ tiwecca ɣari lxedmet zic u zemmaɣ ca ɣejdsa",
+    output="out_rif.wav",
+)</pre>
+    </div>
+
+    <div class="section-title">
+      <h2>📜 Citation &amp; Responsible Use</h2>
+      <span class="ar-h" dir="rtl">الاستشهاد والاستخدام المسؤول</span>
+    </div>
+    <div class="code-card">
+      <button class="copy-btn" onclick="copyCode('bib-code', this)">Copy BibTeX</button>
+      <pre id="bib-code">@software{tamount_tts_2026,
+  author = {Ayoubly99x},
+  title  = {Tamount-TTS: Open-Weights Tarifit (Rifian Amazigh) Text-to-Speech &amp; 3-Script Engine},
+  year   = {2026},
+  url    = {https://github.com/Ayoubly99x/Tamount-TTS},
+  note   = {Fine-tuned from k2-fsa/OmniVoice — Weights on https://huggingface.co/noname19x/Tamount-TTS-rif}
+}</pre>
+    </div>
+
+    <footer>
+      <p>
+        <strong>Responsible Use:</strong> Always obtain explicit consent before cloning any real person's voice. All voices showcased on this page are synthetic.
+      </p>
+      <p>
+        Code: Apache-2.0 · Weights on <a href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">Hugging Face</a>: CC-BY-NC-4.0 (per upstream OmniVoice weights terms) ·
+        <a href="https://github.com/Ayoubly99x/Tamount-TTS" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </footer>
+  </main>
+  <script>
+    function copyCode(id, btn) {
+      const txt = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => btn.textContent = orig, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
