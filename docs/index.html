@@ -1,658 +1,2613 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ⵣ Tamount-TTS — Tarifit (Rifian Amazigh) Open-Weights TTS Demo</title>
-  <meta name="description" content="Open-weights zero-shot voice cloning Text-to-Speech model for Tarifit (Rifian Amazigh) with 3-script input (Latin, Tifinagh, Arabic) and code-switching." />
-  <meta property="og:title" content="ⵣ Tamount-TTS — Tarifit Amazigh TTS" />
-  <meta property="og:description" content="Zero-shot voice cloning for Tarifit (rif). Write in Latin, Tifinagh, or Arabic script — spoken naturally." />
+  <title>Tamount-TTS — Open-Weights Tarifit (Rifian Amazigh) Speech Model</title>
+  <meta name="description" content="Open-weights zero-shot voice cloning Text-to-Speech model for Tarifit (Rifian Amazigh), supporting Latin, Tifinagh, and Arabic script input with automatic phonetic normalization." />
+  <meta property="og:title" content="Tamount-TTS — Tarifit Amazigh Speech Model" />
+  <meta property="og:description" content="Natural Rifian Amazigh speech from Latin, Tifinagh, or Arabic script — with zero-shot voice cloning." />
   <meta property="og:image" content="https://ayoubly99x.github.io/Tamount-TTS/assets/banner.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@400;600;700;800&family=Noto+Sans+Tifinagh&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Tifinagh&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #080d18;
-      --bg-2: #0f172a;
-      --card: rgba(15, 23, 42, 0.82);
-      --border: rgba(148, 163, 184, 0.18);
-      --gold: #facc15;
-      --gold-soft: #fde68a;
-      --amber: #d97706;
-      --emerald: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --paper: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F3F2EE;
+      --surface-tint: #EFF4FF;
+      --ink: #111318;
+      --ink-2: #475060;
+      --ink-muted: #767F90;
+      --border: #E5E4DF;
+      --border-strong: #D2D0C8;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #EFF6FF;
+      --cobalt-line: #BFDBFE;
+      --ochre: #B45309;
+      --ochre-soft: #FEF3C7;
+      --ochre-line: #FDE68A;
+      --highlight: #FEF08A;
+      --code-bg: #12151C;
+      --code-border: #232836;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 1px 2px rgba(17, 19, 24, 0.04);
+      --shadow-md: 0 10px 30px -12px rgba(17, 19, 24, 0.09);
+      --shadow-dock: 0 20px 50px -12px rgba(17, 19, 24, 0.22);
+      --font-sans: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-ar: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+      --font-tif: 'Noto Sans Tifinagh', 'Ebrima', sans-serif;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       margin: 0;
-      color: var(--text);
-      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(900px 500px at 15% 0%, rgba(250, 204, 21, 0.12), transparent 60%),
-        radial-gradient(800px 500px at 88% 12%, rgba(16, 185, 129, 0.13), transparent 62%),
-        linear-gradient(180deg, #070b14 0%, #0d1526 50%, #080d18 100%);
-      min-height: 100vh;
-      line-height: 1.65;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(17, 19, 24, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 108px;
+      overflow-x: clip;
     }
-    .wrap {
-      max-width: 1080px;
+    html[lang="ar"] body {
+      font-family: var(--font-ar);
+    }
+
+    a { color: inherit; }
+    button { font-family: inherit; }
+
+    /* ---- Sticky Navigation ---- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 249, 246, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 28px 20px 80px;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: #FAF9F6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-tif);
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-links a:hover {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-icon-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .nav-icon-link:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    /* ---- Main Layout ---- */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ---- Editorial Hero ---- */
     .hero {
-      text-align: center;
-      margin-bottom: 42px;
+      padding: 52px 0 44px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 44px;
+      align-items: center;
     }
-    .banner-frame {
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1.5px solid rgba(250, 204, 21, 0.42);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 40px rgba(250, 204, 21, 0.08);
-      margin-bottom: 26px;
-      background: #14110e;
+    .hero > * {
+      min-width: 0;
     }
-    .banner-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      border: 1px solid var(--cobalt-line);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
     }
     .hero h1 {
-      font-size: clamp(2rem, 4.4vw, 3.1rem);
-      margin: 0 0 10px;
-      letter-spacing: -0.02em;
+      margin: 0 0 16px;
+      font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+      line-height: 1.09;
+      letter-spacing: -0.035em;
       font-weight: 800;
+      color: var(--ink);
     }
-    .hero h1 .yaz {
-      color: var(--gold);
-      font-family: 'Noto Sans Tifinagh', 'Ebrima', sans-serif;
-      margin-right: 8px;
+    html[lang="ar"] .hero h1 {
+      letter-spacing: -0.01em;
+      line-height: 1.24;
     }
-    .subtitle {
-      font-size: 1.12rem;
-      color: #cbd5e1;
-      max-width: 780px;
-      margin: 0 auto 10px;
+    .hero-accent {
+      background: linear-gradient(transparent 62%, var(--highlight) 62%, var(--highlight) 94%, transparent 94%);
+      padding: 0 4px;
     }
-    .subtitle-ar {
-      font-family: 'Cairo', 'Segoe UI', sans-serif;
-      font-size: 1.05rem;
-      color: var(--gold-soft);
-      max-width: 780px;
-      margin: 0 auto 22px;
+    .hero-desc {
+      margin: 0 0 26px;
+      font-size: 1.04rem;
+      color: var(--ink-2);
+      max-width: 560px;
+      line-height: 1.68;
     }
-    .cta-row {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin: 20px 0 18px;
+      gap: 10px;
+      margin-bottom: 30px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 11px 20px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.95rem;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 600;
       text-decoration: none;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
     }
-    .btn:hover { transform: translateY(-2px); }
     .btn-primary {
-      background: linear-gradient(135deg, #facc15, #f59e0b);
-      color: #0b1120;
-      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.28);
+      background: var(--ink);
+      color: #FFFFFF;
     }
-    .btn-secondary {
-      background: rgba(15, 23, 42, 0.88);
-      color: var(--text);
-      border: 1px solid rgba(148, 163, 184, 0.35);
+    .btn-primary:hover {
+      background: var(--cobalt);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(29, 78, 216, 0.45);
     }
-    .btn-secondary:hover { border-color: var(--gold); }
-    .status-pill {
-      display: inline-block;
-      font-size: 0.86rem;
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-family: 'Cairo', 'Inter', sans-serif;
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
     }
-    .status-pill.live {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      color: #6ee7b7;
-    }
-    .status-pill.preview {
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px solid rgba(250, 204, 21, 0.38);
-      color: var(--gold-soft);
+    .btn-outline:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
     }
 
-    .section-title {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 44px 0 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .section-title h2 {
-      margin: 0;
-      font-size: 1.45rem;
-      font-weight: 800;
-    }
-    .section-title .ar-h {
-      font-family: 'Cairo', sans-serif;
-      color: var(--gold-soft);
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .features-grid {
+    .spec-strip {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
       gap: 14px;
     }
-    @media (max-width: 680px) {
-      .features-grid { grid-template-columns: 1fr; }
+    .spec-cell {
+      padding-inline-end: 12px;
+      border-inline-end: 1px solid var(--border);
     }
-    .feat {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
+    .spec-cell:last-child {
+      border-inline-end: none;
+      padding-inline-end: 0;
     }
-    .feat h3 {
-      margin: 0 0 6px;
-      font-size: 1rem;
-      color: var(--gold-soft);
+    .spec-k {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
     }
-    .feat p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: #cbd5e1;
+    .spec-v {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
     }
 
-    .samples-grid {
+    /* Hero Right Visual Column */
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .banner-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow-md);
+    }
+    .banner-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 13px;
+    }
+    .quick-listen-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .quick-listen-card:hover {
+      border-color: var(--cobalt-line);
+      box-shadow: var(--shadow-md);
+    }
+    .quick-listen-card.is-playing {
+      border-color: var(--cobalt);
+      background: linear-gradient(90deg, #FFFFFF 0%, #F5F8FF 100%);
+    }
+    .mascot-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #F4F6FA;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .mascot-thumb img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .quick-listen-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .quick-listen-k {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--cobalt);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .quick-listen-t {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quick-play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .quick-listen-card:hover .quick-play-pill,
+    .quick-listen-card.is-playing .quick-play-pill {
+      background: var(--cobalt);
+    }
+
+    /* ---- Section Headers ---- */
+    .section {
+      padding: 46px 0 18px;
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-k {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .section-sub {
+      margin: 5px 0 0;
+      font-size: 0.93rem;
+      color: var(--ink-2);
+    }
+
+    /* ---- Studio Filter & Controls Bar ---- */
+    .studio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--ink-muted);
+      color: var(--ink);
+    }
+    .filter-btn.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .studio-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .speed-btn.active {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .play-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-line);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .play-all-btn:hover,
+    .play-all-btn.active {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: var(--cobalt);
+    }
+
+    /* ---- Sample Cards Grid ---- */
+    .tracks-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
     }
-    .sample-card {
-      background: var(--card);
+    .track-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px 24px;
-      backdrop-filter: blur(8px);
-      transition: border-color 0.2s ease;
-    }
-    .sample-card:hover { border-color: rgba(250, 204, 21, 0.45); }
-    .card-top {
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      position: relative;
+      overflow: hidden;
     }
-    .voice-chip {
+    .track-card::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+    .track-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .track-card.is-playing {
+      border-color: var(--cobalt-line);
+      box-shadow: 0 14px 36px -14px rgba(29, 78, 216, 0.22);
+    }
+    .track-card.is-playing::before {
+      background: var(--cobalt);
+    }
+    .track-card.is-playing[data-gender="female"] {
+      border-color: var(--ochre-line);
+      box-shadow: 0 14px 36px -14px rgba(180, 83, 9, 0.20);
+    }
+    .track-card.is-playing[data-gender="female"]::before {
+      background: var(--ochre);
+    }
+    .track-card.is-featured-wide {
+      grid-column: span 2;
+    }
+    .track-card.hidden {
+      display: none;
+    }
+
+    .track-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .track-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .track-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .voice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .voice-pill.male {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-line);
+    }
+    .voice-pill.female {
+      background: var(--ochre-soft);
+      color: var(--ochre);
+      border: 1px solid var(--ochre-line);
+    }
+    .voice-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .track-role {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+      margin-top: -4px;
+    }
+    .track-right-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .script-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-2);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .dl-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .dl-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* ---- Custom Waveform Row ---- */
+    .wave-player {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 13px;
+    }
+    .play-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .play-circle:hover {
+      transform: scale(1.05);
+      background: var(--cobalt);
+    }
+    .track-card[data-gender="female"] .play-circle:hover,
+    .track-card[data-gender="female"].is-playing .play-circle {
+      background: var(--ochre);
+    }
+    .track-card[data-gender="male"].is-playing .play-circle {
+      background: var(--cobalt);
+    }
+    .wave-canvas-wrap {
+      flex: 1;
+      height: 44px;
+      position: relative;
+      cursor: pointer;
+      min-width: 0;
+      user-select: none;
+    }
+    .wave-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .wave-hover-tip {
+      position: absolute;
+      top: -24px;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    .wave-canvas-wrap:hover .wave-hover-tip {
+      opacity: 1;
+    }
+    .time-readout {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-2);
+      flex-shrink: 0;
+      min-width: 78px;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---- Card Transcript Tabs ---- */
+    .transcript-box {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tr-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .tr-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .tr-tab:hover { color: var(--ink); }
+    .tr-tab.active {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .tr-panel {
+      display: none;
+      font-size: 0.93rem;
+      line-height: 1.72;
+      color: var(--ink);
+    }
+    .tr-panel.active { display: block; }
+    .tr-line {
+      margin: 0 0 6px;
+    }
+    .tr-line:last-child { margin-bottom: 0; }
+    .tr-line.is-ar-line {
+      direction: rtl;
+      text-align: right;
+      font-family: var(--font-ar);
+      font-size: 0.99rem;
+    }
+    .tr-line.is-tif-line {
+      direction: ltr;
+      text-align: left;
+      font-family: var(--font-tif);
+      font-size: 1.02rem;
+      letter-spacing: 0.02em;
+    }
+    .tr-line.is-lat-line {
+      direction: ltr;
+      text-align: left;
+    }
+    .tr-panel.is-rtl {
+      direction: rtl;
+      text-align: right;
+      font-family: var(--font-ar);
+      font-size: 0.96rem;
+    }
+    .tr-panel.is-norm {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      border: 1px solid var(--cobalt-line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.65;
+    }
+    .tr-panel.active.story-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .expand-link {
+      align-self: flex-start;
+      border: none;
+      background: none;
+      padding: 0;
+      color: var(--cobalt);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .expand-link:hover { text-decoration: underline; }
+
+    /* ---- Interactive 3-Script Workbench ---- */
+    .workbench {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .wb-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .preset-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-chip:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+    .preset-chip.active {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: var(--cobalt);
+    }
+    .toggle-wrap {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-family: 'Cairo', 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-    .num-dot {
-      background: rgba(250, 204, 21, 0.16);
-      color: var(--gold);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 8px;
-      padding: 1px 8px;
       font-size: 0.8rem;
-      font-family: 'Inter', monospace;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
     }
-    .voice-en { color: var(--muted); font-weight: 500; font-size: 0.86rem; }
-    .script-badge {
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
-      font-family: 'Cairo', 'Inter', 'Noto Sans Tifinagh', sans-serif;
-    }
-    .scene-badge {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.9rem;
-      color: var(--gold);
-      margin-bottom: 10px;
-      text-align: right;
-      direction: rtl;
-    }
-    .amz-text {
-      font-size: 1.32rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: rgba(2, 6, 23, 0.55);
-      border-left: 4px solid var(--gold);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 12px;
-    }
-    .amz-text.tifinagh {
-      font-family: 'Noto Sans Tifinagh', 'Ebrima', sans-serif;
-      font-size: 1.48rem;
-      letter-spacing: 0.03em;
-    }
-    .amz-text.arabic-script {
-      font-family: 'Cairo', 'Segoe UI', sans-serif;
-      font-size: 1.4rem;
-      border-left: none;
-      border-right: 4px solid var(--gold);
-    }
-    .norm-pill {
-      font-size: 0.88rem;
-      color: #6ee7b7;
-      background: rgba(16, 185, 129, 0.09);
-      border: 1px dashed rgba(16, 185, 129, 0.35);
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      overflow-x: auto;
-    }
-    .norm-lbl { font-weight: 700; color: var(--emerald); margin-right: 6px; }
-    .norm-pill code { font-family: ui-monospace, Consolas, monospace; color: #d1fae5; }
-    .ar-trans {
-      font-family: 'Cairo', 'Segoe UI', sans-serif;
-      background: rgba(30, 41, 59, 0.55);
-      border-right: 3px solid rgba(250, 204, 21, 0.75);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-    }
-    .ar-lbl {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 2px;
-    }
-    .ar-trans p { margin: 0; font-size: 0.98rem; color: #e2e8f0; }
-
-    .player-box {
-      background: rgba(2, 6, 23, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    .player-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--gold-soft);
-      margin-bottom: 8px;
-      direction: rtl;
-    }
-    .gen-dot {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-    }
-    audio {
-      width: 100%;
-      height: 40px;
-      border-radius: 10px;
-    }
-    .ref-row {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.15);
-    }
-    .ref-tag {
-      display: block;
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.82rem;
-      color: #67e8f9;
-      margin-bottom: 6px;
-      direction: rtl;
-    }
-    .player-box.pending {
-      text-align: center;
-      font-family: 'Cairo', sans-serif;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .code-card {
-      position: relative;
-      background: #040812;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      overflow-x: auto;
-    }
-    .code-card pre {
-      margin: 0;
-      font-size: 0.88rem;
-      color: #e2e8f0;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      line-height: 1.55;
-    }
-    .copy-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(250, 204, 21, 0.15);
-      color: var(--gold);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      border-radius: 8px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
+    .toggle-wrap input {
+      accent-color: var(--cobalt);
+      width: 15px;
+      height: 15px;
       cursor: pointer;
     }
-    .copy-btn:hover { background: rgba(250, 204, 21, 0.28); }
-
-    footer {
-      margin-top: 56px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
+    .wb-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
-    footer a { color: var(--gold-soft); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .wb-pane {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wb-pane + .wb-pane {
+      border-inline-start: 1px solid var(--border);
+      background: #FCFDFE;
+    }
+    .wb-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .wb-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .detect-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .d-badge {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-line);
+    }
+    .d-badge.warm {
+      background: var(--ochre-soft);
+      color: var(--ochre);
+      border-color: var(--ochre-line);
+    }
+    .wb-textarea {
+      width: 100%;
+      min-height: 128px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--font-ar), var(--font-tif), var(--font-sans);
+      font-size: 1.04rem;
+      line-height: 1.75;
+      color: var(--ink);
+      background: var(--paper);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .wb-textarea:focus {
+      border-color: var(--cobalt);
+      background: var(--surface);
+    }
+    .wb-output {
+      min-height: 128px;
+      border: 1px solid var(--cobalt-line);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      line-height: 2.08;
+      color: var(--ink);
+      direction: ltr;
+      text-align: left;
+      word-break: break-word;
+    }
+    .tok-changed {
+      background: var(--highlight);
+      color: var(--ink);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .wb-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .copy-mini:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* ---- Architecture Pipeline Strip ---- */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+    .pipe-idx {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--cobalt);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .pipe-step h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .pipe-step p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-2);
+      line-height: 1.62;
+    }
+
+    /* ---- Code Workbench ---- */
+    .code-shell {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      direction: ltr;
+      text-align: left;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--code-border);
+      background: #171B24;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .code-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .code-tab {
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .code-tab.active {
+      background: #252C3D;
+      color: #F8FAFC;
+    }
+    .code-copy-btn {
+      border: 1px solid #2E364A;
+      background: #1E2433;
+      color: #E2E8F0;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .code-copy-btn:hover { border-color: #60A5FA; color: #FFFFFF; }
+    .code-body {
+      display: none;
+      margin: 0;
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.68;
+      color: #E2E8F0;
+    }
+    .code-body.active { display: block; }
+    .tk-kw { color: #93C5FD; }
+    .tk-str { color: #FDE68A; }
+    .tk-cm { color: #64748B; }
+    .tk-fn { color: #6EE7B7; }
+
+    /* ---- Footer ---- */
+    footer {
+      margin-top: 64px;
+      padding: 28px 0 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+    footer p { margin: 0 0 6px; max-width: 660px; }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--cobalt); }
+
+    /* ---- Floating Bottom Studio Dock ---- */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 140%);
+      width: min(820px, calc(100% - 28px));
+      background: rgba(17, 19, 24, 0.94);
+      color: #FFFFFF;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow-dock);
+      z-index: 60;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      direction: ltr;
+    }
+    .dock.visible {
+      transform: translate(-50%, 0);
+    }
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dock-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .dock-btn.main {
+      width: 38px;
+      height: 38px;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .dock-btn.main:hover { background: var(--highlight); }
+    .dock-center {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .dock-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-time {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: #94A3B8;
+      flex-shrink: 0;
+    }
+    .dock-seek {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .dock-seek-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60A5FA, #FEF08A);
+      border-radius: 999px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        padding-top: 34px;
+      }
+      .tracks-grid { grid-template-columns: minmax(0, 1fr); }
+      .track-card.is-featured-wide { grid-column: span 1; }
+      .wb-grid { grid-template-columns: minmax(0, 1fr); }
+      .wb-pane { min-width: 0; }
+      .wb-pane + .wb-pane {
+        border-inline-start: none;
+        border-top: 1px solid var(--border);
+      }
+      .pipeline-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .nav-links, .brand-tag { display: none; }
+      .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-cell:nth-child(2) { border-inline-end: none; }
+      .nav-icon-link span { display: none; }
+      .nav-icon-link { padding: 6px 8px; }
+      .topbar-inner, .container { padding: 0 16px; }
+      .hero h1 { font-size: 2rem; }
+      .track-card { padding: 16px; }
+      .time-readout { min-width: 68px; font-size: 0.72rem; }
+    }
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">ⵣ</span>
+        <span>Tamount-TTS</span>
+        <span class="brand-tag">rif · 24kHz</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#samples" data-i18n="nav_samples">Audio Samples</a>
+        <a href="#engine" data-i18n="nav_engine">3-Script Engine</a>
+        <a href="#architecture" data-i18n="nav_arch">Architecture</a>
+        <a href="#code" data-i18n="nav_code">Quickstart</a>
+      </nav>
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Interface language">
+          <button class="lang-btn active" id="btn-lang-en" type="button" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="btn-lang-ar" type="button" onclick="setLang('ar')">العربية</button>
+        </div>
+        <a class="nav-icon-link" href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span data-i18n="nav_weights">Weights</span>
+        </a>
+        <a class="nav-icon-link" href="https://github.com/Ayoubly99x/Tamount-TTS" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Asymmetric Editorial Hero -->
     <section class="hero">
-      <div class="banner-frame">
-        <img src="./assets/banner.jpg" alt="Tamount-TTS Banner — Tarifit Amazigh TTS" />
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span data-i18n="hero_eyebrow">Open-Weights Speech Model · Tarifit (rif)</span>
+        </div>
+        <h1 id="hero-title">
+          Natural Rifian Amazigh speech <span class="hero-accent">from any script.</span>
+        </h1>
+        <p class="hero-desc" data-i18n="hero_desc">
+          Tamount-TTS is an open-weights Text-to-Speech and zero-shot voice cloning model fine-tuned for Tarifit (Northern Moroccan Amazigh). Write in Amazigh Latin, Tifinagh, or Arabic letters — with numbers and time expressions — and synthesize fluent speech from a few seconds of reference audio.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" onclick="playTrack(0)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span data-i18n="cta_listen">Listen to Samples</span>
+          </button>
+          <a class="btn btn-outline" href="https://colab.research.google.com/github/Ayoubly99x/Tamount-TTS/blob/main/notebooks/Tamount_TTS_Gradio_Demo.ipynb" target="_blank" rel="noopener">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span data-i18n="cta_colab">Run Colab Demo</span>
+          </a>
+          <a class="btn btn-outline" href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">
+            <span data-i18n="cta_hf">Hugging Face</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
+
+        <div class="spec-strip">
+          <div class="spec-cell">
+            <span class="spec-k" data-i18n="spec_backbone_k">Backbone</span>
+            <span class="spec-v">OmniVoice (0.6B)</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k" data-i18n="spec_scripts_k">Input Scripts</span>
+            <span class="spec-v">Latin · ⵜⵉⴼⵉⵏⴰⵖ · ع</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k" data-i18n="spec_cloning_k">Voice Cloning</span>
+            <span class="spec-v" data-i18n="spec_cloning_v">3–10s Zero-Shot</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-k" data-i18n="spec_license_k">Code License</span>
+            <span class="spec-v">Apache-2.0</span>
+          </div>
+        </div>
       </div>
-      <h1><span class="yaz">ⵣ</span>Tamount-TTS</h1>
-      <p class="subtitle">
-        Open-Weights Text-to-Speech &amp; Zero-Shot Voice Cloning for <strong>Tarifit (Rifian Amazigh)</strong>,
-        with 3-Script Input (Latin · ⵜⵉⴼⵉⵏⴰⵖ · Arabic) and Code-Switching.
-      </p>
-      <p class="subtitle-ar" dir="rtl">
-        نموذج مفتوح الأوزان لتحويل النص إلى كلام واستنساخ الأصوات باللهجة الأمازيغية الريفية — اكتب له باللاتينية أو بتيفيناغ أو حتى بالحروف العربية مع الأرقام والاختصارات، وينطقها بلكنة ريفية طبيعية.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">🤗 Hugging Face Model</a>
-        <a class="btn btn-secondary" href="https://colab.research.google.com/github/Ayoubly99x/Tamount-TTS/blob/main/notebooks/Tamount_TTS_Gradio_Demo.ipynb" target="_blank" rel="noopener">🚀 Open in Google Colab</a>
-        <a class="btn btn-secondary" href="https://github.com/Ayoubly99x/Tamount-TTS" target="_blank" rel="noopener">💻 GitHub Repository</a>
+
+      <div class="hero-visual">
+        <div class="banner-card">
+          <img src="./assets/banner.jpg" alt="Tamount-TTS — Tarifit Amazigh Speech Model" />
+        </div>
+        <div class="quick-listen-card" id="quick-listen-card" onclick="playTrack(0)">
+          <div class="mascot-thumb">
+            <img src="./assets/tamount_mascot.png" alt="Tamount line-art emblem" onerror="this.style.display='none'" />
+          </div>
+          <div class="quick-listen-meta">
+            <div class="quick-listen-k" data-i18n="quick_k">Featured Sample · Track 01</div>
+            <div class="quick-listen-t" data-i18n="quick_t">Nador Documentary · Male Voice (0:28)</div>
+          </div>
+          <button class="quick-play-pill" id="quick-play-pill" type="button" onclick="event.stopPropagation(); playTrack(0)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span data-i18n="quick_play">Play</span>
+          </button>
+        </div>
       </div>
-      <div class="status-pill live">● <span dir="ltr">Live Audio Samples</span> · <span dir="rtl">أصوات افتراضية غير حقيقية (رجل + امرأة)</span></div>
     </section>
 
-    <div class="section-title">
-      <h2>✨ Key Capabilities</h2>
-      <span class="ar-h" dir="rtl">أبرز مميزات النموذج</span>
-    </div>
-    <section class="features-grid">
-      <div class="feat">
-        <h3>🎯 Tarifit-First (rif)</h3>
-        <p>Fine-tuned from k2-fsa/OmniVoice specifically on Rifian Amazigh with <code>language=None</code> to preserve authentic Rifian accent.</p>
+    <!-- Section 1: Interactive Audio Showcase -->
+    <section class="section" id="samples">
+      <div class="section-head">
+        <div>
+          <div class="section-k" data-i18n="sec1_k">01 / Audio Showcase</div>
+          <h2 data-i18n="sec1_h">Six Alternating Synthetic Voices</h2>
+          <p class="section-sub" data-i18n="sec1_sub">Click any waveform to seek in real time. Samples alternate Male and Female speakers across Nador, Al Hoceima, 3-script input, and long-form storytelling.</p>
+        </div>
       </div>
-      <div class="feat">
-        <h3>✍️ 3-Script Input (tamount_lang)</h3>
-        <p>Write in Amazigh Latin, Tifinagh (ⵜⵉⴼⵉⵏⴰⵖ), or Arabic letters (أزول، ثاريفيت...) — auto-converted before synthesis.</p>
+
+      <div class="studio-bar">
+        <div class="filter-pills" role="tablist" aria-label="Filter audio samples">
+          <button class="filter-btn active" type="button" data-filter="all" onclick="filterTracks('all', this)" data-i18n="flt_all">All (6)</button>
+          <button class="filter-btn" type="button" data-filter="nador" onclick="filterTracks('nador', this)" data-i18n="flt_nador">Nador</button>
+          <button class="filter-btn" type="button" data-filter="hoceima" onclick="filterTracks('hoceima', this)" data-i18n="flt_hoceima">Al Hoceima</button>
+          <button class="filter-btn" type="button" data-filter="scripts" onclick="filterTracks('scripts', this)" data-i18n="flt_scripts">3-Script &amp; Numbers</button>
+          <button class="filter-btn" type="button" data-filter="story" onclick="filterTracks('story', this)" data-i18n="flt_story">Long Story (52s)</button>
+        </div>
+
+        <div class="studio-actions">
+          <div class="speed-group" dir="ltr" role="group" aria-label="Playback speed">
+            <button class="speed-btn" type="button" onclick="setSpeed(0.9, this)">0.9×</button>
+            <button class="speed-btn active" type="button" onclick="setSpeed(1.0, this)">1.0×</button>
+            <button class="speed-btn" type="button" onclick="setSpeed(1.15, this)">1.15×</button>
+          </div>
+          <button class="play-all-btn" id="play-all-btn" type="button" onclick="togglePlayAll()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span data-i18n="play_seq">Play Sequence (M → F)</span>
+          </button>
+        </div>
       </div>
-      <div class="feat">
-        <h3>🧬 Zero-Shot Voice Cloning</h3>
-        <p>Clone any voice from 3–10 seconds of clean reference audio + transcript. Demo clips use synthetic non-real voices only.</p>
+
+      <div class="tracks-grid" id="tracks-grid"></div>
+    </section>
+
+    <!-- Section 2: Interactive 3-Script Normalizer Sandbox -->
+    <section class="section" id="engine">
+      <div class="section-head">
+        <div>
+          <div class="section-k" data-i18n="sec2_k">02 / Live Front-End Sandbox</div>
+          <h2 data-i18n="sec2_h">Try the tamount_lang 3-Script Engine</h2>
+          <p class="section-sub" data-i18n="sec2_sub">Type Tarifit in Arabic letters, Tifinagh, or Latin with numbers, times, and abbreviations — preview how tamount_lang normalizes text before speech synthesis.</p>
+        </div>
       </div>
-      <div class="feat">
-        <h3>🔢 Numbers, Time &amp; Code-Switching</h3>
-        <p>Verbalizes numbers, years, and times into Tarifit words, expands PDF/USB/AI abbreviations, and routes mixed-language spans.</p>
+
+      <div class="workbench">
+        <div class="wb-header">
+          <div class="preset-row">
+            <button class="preset-chip active" type="button" onclick="loadPreset(0, this)" data-i18n="pre_ar">Arabic Script + Time</button>
+            <button class="preset-chip" type="button" onclick="loadPreset(1, this)" data-i18n="pre_tif">Tifinagh (ⵜⵉⴼⵉⵏⴰⵖ)</button>
+            <button class="preset-chip" type="button" onclick="loadPreset(2, this)" data-i18n="pre_mix">Mixed + 2026</button>
+            <button class="preset-chip" type="button" onclick="loadPreset(3, this)" data-i18n="pre_abbr">Abbreviations &amp; Chat</button>
+          </div>
+          <label class="toggle-wrap">
+            <input type="checkbox" id="spirant-toggle" checked onchange="runSandbox()" />
+            <span data-i18n="opt_spirants">Preserve Rifian spirants (ṯ / ḏ)</span>
+          </label>
+        </div>
+        <div class="wb-grid">
+          <div class="wb-pane">
+            <div class="wb-pane-head">
+              <span class="wb-label" data-i18n="wb_input">Input Text (Any Script)</span>
+              <div class="detect-badges" id="detect-badges"></div>
+            </div>
+            <textarea class="wb-textarea" id="wb-input" spellcheck="false" oninput="runSandbox()"></textarea>
+            <div class="wb-foot">
+              <span data-i18n="wb_hint">Runs locally in your browser using tamount_lang's Tarifit tables.</span>
+            </div>
+          </div>
+          <div class="wb-pane">
+            <div class="wb-pane-head">
+              <span class="wb-label" data-i18n="wb_output">Unified Tarifit Output (TTS-Ready)</span>
+              <button class="copy-mini" id="wb-copy-btn" type="button" onclick="copySandboxOutput()">Copy</button>
+            </div>
+            <div class="wb-output" id="wb-output"></div>
+            <div class="wb-foot">
+              <span data-i18n="wb_legend">Highlighted tokens were automatically converted from Arabic, Tifinagh, digits, or abbreviations.</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <div class="section-title">
-      <h2>🎧 Audio Samples</h2>
-      <span class="ar-h" dir="rtl">عينات صوتية بأصوات افتراضية (رجل + امرأة)</span>
-    </div>
-    <section class="samples-grid">
-      
-        <article class="sample-card" data-script="latin">
-          <div class="card-top">
-            <div class="voice-chip">
-              <span class="num-dot">01</span>
-              <span>صوت رجالي 1 · لهجة الناظور</span>
-              <span class="voice-en">· Male Voice 1 · Nador Documentary</span>
-            </div>
-            <span class="script-badge">Amazigh Latin</span>
-          </div>
-          <div class="scene-badge">صوت رجالي 1 · لهجة الناظور (وثائقي)</div>
-          <div class="amz-text" dir="ltr">Azul xawem maṛṛa zi Nnaḍur, aqay-i akidem di ṣṣut n Tamount!
-Ttuṛaṯ n Arrif d tmeslayt n imezwura nneɣ ttuɣa tɛejjib-aneɣ aṭṭas,
-u ass-a s Tamount nezmer ad t-nḥfeḍ i tarwa nneɣ s ṣṣut aḥeqqani war itteffeɣ ca x tmaziɣt n camal n Lmeɣrib.
-Mara txeṣṣed ad tarid taqṣiḍt, tazrawt niɣ leḥkayt, Tamount ad t-id-yeɣer deɣya am bnadem.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>Azul xawem maṛṛa zi Nnaḍur, aqay-i akidem di ṣṣut n Tamount! Ttuṛaṯ n Arrif d tmeslayt n imezwura nneɣ ttuɣa tɛejjib-aneɣ aṭṭas, u ass-a s Tamount nezmer ad t-nḥfeḍ i tarwa nneɣ s ṣṣut aḥeqqani war itteffeɣ ca x tmaziɣt n camal n Lmeɣrib. Mara txeṣṣed ad tarid taqṣiḍt, tazrawt niɣ leḥkayt, Tamount ad t-id-yeɣer deɣya am bnadem.</code></div>
-          <div class="ar-trans" dir="rtl">
-            <span class="ar-lbl">الترجمة العربية</span>
-            <p>مرحباً بكم جميعاً من الناظور، معكم في صوت تامونت! تراث الريف ولغة أجدادنا نحفظها اليوم بصوت حقيقي لأمازيغية شمال المغرب؛ أي قصة أو بحث يقرأه تامونت فوراً كالإنسان.</p>
-          </div>
-          
-            <div class="player-box">
-              <div class="player-label">
-                <span class="gen-dot"></span>
-                <span>توليد Tamount-TTS (28.2s)</span>
-              </div>
-              <audio controls preload="metadata" src="audio/scene_01_male_nador_male_1_nador.mp3"></audio>
-              
-            </div>
-        </article>
-        <article class="sample-card" data-script="latin">
-          <div class="card-top">
-            <div class="voice-chip">
-              <span class="num-dot">02</span>
-              <span>صوت نسائي 1 · لهجة الحسيمة</span>
-              <span class="voice-en">· Female Voice 1 · Al Hoceima Explainer</span>
-            </div>
-            <span class="script-badge">Amazigh Latin</span>
-          </div>
-          <div class="scene-badge">صوت نسائي 1 · لهجة الحسيمة (شرح هادئ)</div>
-          <div class="amz-text" dir="ltr">Wah, tanemmirt zeg Nnaḍur, aqqa-yi da di Lḥusima ad awem ssegzuɣ mamc ittxeddam Tamount x tmaziɣt n imaziɣen n camal n Lmeɣrib.
-Mara texsed ad tesled i tira nneɣ, wa yettɛeṭṭel bu u wa itteffuɣ bu x ṣṣut aḥeqqani: yezmer ad yeɣer tlatinit, tifinaɣ, ula lḥuruf n taɛrabt;
-uxa ad nessel ruxa i ṣṣut wis tlata ad awem issekn tira-ya.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>Wah, tanemmirt zeg Nnaḍur, aqqa-yi da di Lḥusima ad awem ssegzuɣ mamc ittxeddam Tamount x tmaziɣt n imaziɣen n camal n Lmeɣrib. Mara texsed ad tesled i tira nneɣ, wa yettɛeṭṭel bu u wa itteffuɣ bu x ṣṣut aḥeqqani: yezmer ad yeɣer tlatinit, tifinaɣ, ula lḥuruf n taɛrabt; uxa ad nessel ruxa i ṣṣut wis tlata ad awem issekn tira-ya.</code></div>
-          <div class="ar-trans" dir="rtl">
-            <span class="ar-lbl">الترجمة العربية</span>
-            <p>نعم، شكراً من الناظور! ها أنا في الحسيمة لأشرح كيف يعمل تامونت بلغة أمازيغ شمال المغرب: يقرأ اللاتينية وتيفيناغ وحتى الحروف العربية دون خروج عن الصوت الحقيقي.</p>
-          </div>
-          
-            <div class="player-box">
-              <div class="player-label">
-                <span class="gen-dot"></span>
-                <span>توليد Tamount-TTS (19.8s)</span>
-              </div>
-              <audio controls preload="metadata" src="audio/scene_02_female_hoceima_female_1_hoceima.mp3"></audio>
-              
-            </div>
-        </article>
-        <article class="sample-card" data-script="arabic">
-          <div class="card-top">
-            <div class="voice-chip">
-              <span class="num-dot">03</span>
-              <span>صوت رجالي 2 · لهجة الحسيمة</span>
-              <span class="voice-en">· Male Voice 2 · Al Hoceima Dramatic</span>
-            </div>
-            <span class="script-badge">حروف عربية ← ريفي</span>
-          </div>
-          <div class="scene-badge">صوت رجالي 2 · لهجة الحسيمة (الأبجديات الثلاث و2026)</div>
-          <div class="amz-text arabic-script" dir="rtl">Neccin di Lḥusima ɣaneɣ tmaziɣt d tussna n imezwura, u mara tmun ṯuḏaṯ nneɣ wa nettwettu bu.
-أزول، تامونت يزمر أذ يغر ثاريفيت ن إيمازيغن ن شمال ن لمغريب س 3 ن ثيريوين، حتا غر 2026.
-ⴰⵣⵓⵍ, ⵜⴰⵎⵓⵏⵜ ⴷ ⵚⵚⵓⵜ ⵏ ⵜⴰⵔⵉⴼⵉⵜ ⵏ ⵉⵎⴰⵣⵉⵖⴻⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⴻⵖⵔⵉⴱ, ⵎⴰⵕⵕⴰ ⵏⴻⵜⵜⵎⵓⵏ ⴷ ⵉⵊⵊⴻⵏ.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>Neccin di Lḥusima ɣaneɣ tmaziɣt d tussna n imezwura, u mara tmun ṯuḏaṯ nneɣ wa nettwettu bu. azul, tamunt yezmer aḏ yɣer ṯarifit n imaziɣn n cmal n lemeɣrib s tlata n ṯireywin, ḥta ɣr alfayen u setta u ɛecrin. azul, tamunt d ṣṣut n tarifit n imaziɣen n camal n lmeɣrib, maṛṛa nettmun d ijjen.</code></div>
-          <div class="ar-trans" dir="rtl">
-            <span class="ar-lbl">الترجمة العربية</span>
-            <p>نحن في الحسيمة نعتز بالأمازيغية ومعرفة الأجداد. تامونت يقرأ الريفية لغة أمازيغ شمال المغرب بالكتابات الثلاث حتى عام 2026 — ومعاً نتوحد في صوت واحد.</p>
-          </div>
-          
-            <div class="player-box">
-              <div class="player-label">
-                <span class="gen-dot"></span>
-                <span>توليد Tamount-TTS (27.1s)</span>
-              </div>
-              <audio controls preload="metadata" src="audio/scene_03_male_hoceima_male_2_hoceima.mp3"></audio>
-              
-            </div>
-        </article>
-        <article class="sample-card" data-script="arabic">
-          <div class="card-top">
-            <div class="voice-chip">
-              <span class="num-dot">04</span>
-              <span>صوت نسائي 2 · الحسيمة (الأبجديات والأرقام)</span>
-              <span class="voice-en">· Female Voice 2 · 3-Script &amp; Numbers</span>
-            </div>
-            <span class="script-badge">حروف عربية ← ريفي</span>
-          </div>
-          <div class="scene-badge">صوت نسائي 2 · حروف عربية وأرقام وتيفيناغ</div>
-          <div class="amz-text arabic-script" dir="rtl">أزول، نشّين غانغ ثاريفيت ن إيمازيغن ن شمال ن لمغريب؛ مارا غانغ 5 ن ييدليسن ذ 536 ن تسنيوين، تامونت يزمر أذ ثن يغر غر 3:30.
-ⴰⵣⵓⵍ, ⵜⴰⵔⵉⴼⵉⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵉⵎⴰⵣⵉⵖⴻⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⴻⵖⵔⵉⴱ; ⵔⵓⵅⴰ ⴰⴷ ⵏⴻⵙⵙⴻⵍ ⵉ ⵉⵊⵊⴻⵏ ⵜⵏⴻⵇⵇⵉⵙⵜ ⵙ ⵚⵚⵓⵜ ⵏ ⵡⴰⵔⵢⴰⵣ ⵣⵉ ⴰⵔⵔⵉⴼ.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>azul, neccin ɣanɣ ṯarifit n imaziɣn n cmal n lemeɣrib; mara ɣanɣ xemsa n yidlisn ḏ xemsmya u setta u tlatin n teseneywin, tamunt yezmer aḏ ṯn yɣer ɣr tlata u neṣṣ. azul, tarifit d tutlayt n imaziɣen n camal n lmeɣrib; ruxa ad nessel i ijjen tneqqist s ṣṣut n waryaz zi arrif.</code></div>
-          <div class="ar-trans" dir="rtl">
-            <span class="ar-lbl">الترجمة العربية</span>
-            <p>مرحباً، لدينا الريفية لغة أمازيغ شمال المغرب؛ 5 كتب و536 صفحة يقرأها تامونت عند 3:30 تلقائياً — والآن لنستمع لقصة ريفية بصوت الرجل!</p>
-          </div>
-          
-            <div class="player-box">
-              <div class="player-label">
-                <span class="gen-dot"></span>
-                <span>توليد Tamount-TTS (20.1s)</span>
-              </div>
-              <audio controls preload="metadata" src="audio/scene_04_female_scripts_female_2_scripts.mp3"></audio>
-              
-            </div>
-        </article>
-        <article class="sample-card" data-script="latin">
-          <div class="card-top">
-            <div class="voice-chip">
-              <span class="num-dot">05</span>
-              <span>صوت رجالي 3 · السرد القصصي الريفي</span>
-              <span class="voice-en">· Male Voice 3 · Rifian Storyteller</span>
-            </div>
-            <span class="script-badge">Amazigh Latin</span>
-          </div>
-          <div class="scene-badge">صوت رجالي 3 · السرد القصصي الكامل (الشيخ والحمار)</div>
-          <div class="amz-text" dir="ltr">Iwa sslem ruxa i ijjen tneqqist tameẓyant zi Arrif, ḥuma ad teẓrem mamc ittkemmel ṣṣut war ibeddel!
-Ṣṣbeḥ zic, qber ad d-tali tfuct, ṛuḥeɣ ɣa ssuq ameqqṛan ad sɣeɣ iserman, aɣṛum d tẓuṛin.
-Maca rḥar tuɣa iqqeṣeḥ aṭṭas; aṣemmiḍ itteqqes deg wudem, anẓaṛ ikkat war itteḥbis, abrid qqaɛ yeccuṛ d iẓṛan d waman iṣemmiḍen.
-Di tɣmeṛt n webrid, ẓṛiɣ ijjen wemɣaṛ ibedd zzat i weɣyur-nnes, ittxemmim u yessɣuyyu xas s qqaɛ jjehed-nnes.
-Qqeṛbeɣ ɣa-s, seqsiɣ-t: ay ɛemmi, mayemmi tɛeṣṣbeḍ ammu?
-Ixzeṛ dayi s tiṭṭawin-nnes, inna-yi: tlata n tsaɛtin ruxa necc ṛajiɣ-t ad iɛdu abrid, maca iqqim ibedd am weẓṛu, war itteḥeṛṛik war itteqber ad yuyur!
-Xmi ẓṛiɣ ammu, kkseɣ-d ijjen uṭeṛf n weɣṛum zeg uqṛab-inu uciɣ-as-t; deɣya iṭṭef-it s tɣemas-nnes, yuzzer iffeɣ zeg webrid am wejḍiḍ!
-Necc d wemɣaṛ-nni neḍḥec aṭṭas, nseqsa ixef-nneɣ: ma d aɣyur i iḥeṛcen, niɣ d neccin i ittxemmimen cwayt?</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>Iwa sslem ruxa i ijjen tneqqist tameẓyant zi Arrif, ḥuma ad teẓrem mamc ittkemmel ṣṣut war ibeddel! Ṣṣbeḥ zic, qber ad d-tali tfuct, ṛuḥeɣ ɣa ssuq ameqqṛan ad sɣeɣ iserman, aɣṛum d tẓuṛin. Maca rḥar tuɣa iqqeṣeḥ aṭṭas; aṣemmiḍ itteqqes deg wudem, anẓaṛ ikkat war itteḥbis, abrid qqaɛ yeccuṛ d iẓṛan d waman iṣemmiḍen. Di tɣmeṛt n webrid, ẓṛiɣ ijjen wemɣaṛ ibedd zzat i weɣyur-nnes, ittxemmim u yessɣuyyu xas s qqaɛ jjehed-nnes. Qqeṛbeɣ ɣa-s, seqsiɣ-t: ay ɛemmi, mayemmi tɛeṣṣbeḍ ammu? Ixzeṛ dayi s tiṭṭawin-nnes, inna-yi: tlata n tsaɛtin ruxa necc ṛajiɣ-t ad iɛdu abrid, maca iqqim ibedd am weẓṛu, war itteḥeṛṛik war itteqber ad yuyur! Xmi ẓṛiɣ ammu, kkseɣ-d ijjen uṭeṛf n weɣṛum zeg uqṛab-inu uciɣ-as-t; deɣya iṭṭef-it s tɣemas-nnes, yuzzer iffeɣ zeg webrid am wejḍiḍ! Necc d wemɣaṛ-nni neḍḥec aṭṭas, nseqsa ixef-nneɣ: ma d aɣyur i iḥeṛcen, niɣ d neccin i ittxemmimen cwayt?</code></div>
-          <div class="ar-trans" dir="rtl">
-            <span class="ar-lbl">الترجمة العربية</span>
-            <p>حكاية ريفية كاملة لاختبار ثبات الصوت: في صباح بارد ممطر ذاهباً للسوق، رأيت شيخاً يصيح على حماره العنيد الذي رفض التحرك ثلاث ساعات؛ فأعطيته قطعة خبز فركض كالطائر وضحكنا معاً!</p>
-          </div>
-          
-            <div class="player-box">
-              <div class="player-label">
-                <span class="gen-dot"></span>
-                <span>توليد Tamount-TTS (51.9s)</span>
-              </div>
-              <audio controls preload="metadata" src="audio/scene_05_male_story_male_3_story.mp3"></audio>
-              
-            </div>
-        </article>
-        <article class="sample-card" data-script="latin">
-          <div class="card-top">
-            <div class="voice-chip">
-              <span class="num-dot">06</span>
-              <span>صوت نسائي 3 · لهجة الناظور</span>
-              <span class="voice-en">· Female Voice 3 · Nador Presenter</span>
-            </div>
-            <span class="script-badge">Amazigh Latin</span>
-          </div>
-          <div class="scene-badge">صوت نسائي 3 · لهجة الناظور (تقديم دافئ)</div>
-          <div class="amz-text" dir="ltr">Azul xawem maṛṛa! Qber ma ad nebda, zzuɣ ad awem iniɣ belli necc d Tamount, ṣṣut amezwaru n tmaziɣt n Arrif, aqay-i ruxa akidem zi Nnaḍur.
-Maṛṛa min ma texsed ad t-tariḍ s tmaziɣt, necc ad t-id-ɣreɣ deɣya s ijjen ṣṣut iṣfan am bnadem, war ittxewwiḍ ca;
-u ɛawed ad jjeɣ awar ruxa ɣa Lḥusima bac ad awem ikemmel ṣṣut wis tnayen.</div>
-          <div class="norm-pill"><span class="norm-lbl">tamount_lang →</span> <code>Azul xawem maṛṛa! Qber ma ad nebda, zzuɣ ad awem iniɣ belli necc d Tamount, ṣṣut amezwaru n tmaziɣt n Arrif, aqay-i ruxa akidem zi Nnaḍur. Maṛṛa min ma texsed ad t-tariḍ s tmaziɣt, necc ad t-id-ɣreɣ deɣya s ijjen ṣṣut iṣfan am bnadem, war ittxewwiḍ ca; u ɛawed ad jjeɣ awar ruxa ɣa Lḥusima bac ad awem ikemmel ṣṣut wis tnayen.</code></div>
-          <div class="ar-trans" dir="rtl">
-            <span class="ar-lbl">الترجمة العربية</span>
-            <p>مرحباً بكم جميعاً! أنا تامونت، الصوت الأول للأمازيغية الريفية من الناظور. كل ما تريد كتابته بالأمازيغية سأقرأه فوراً بصوت صافٍ كالإنسان دون ارتباك.</p>
-          </div>
-          
-            <div class="player-box">
-              <div class="player-label">
-                <span class="gen-dot"></span>
-                <span>توليد Tamount-TTS (18.8s)</span>
-              </div>
-              <audio controls preload="metadata" src="audio/scene_06_female_nador_female_3_nador.mp3"></audio>
-              
-            </div>
-        </article>
+    <!-- Section 3: Compact Architecture Strip -->
+    <section class="section" id="architecture">
+      <div class="section-head">
+        <div>
+          <div class="section-k" data-i18n="sec3_k">03 / How It Works</div>
+          <h2 data-i18n="sec3_h">End-to-End Rifian Speech Pipeline</h2>
+        </div>
+      </div>
+      <div class="pipeline-grid">
+        <div class="pipe-step">
+          <span class="pipe-idx">STEP 01 · FRONT-END</span>
+          <h3 data-i18n="p1_h">tamount_lang Normalization</h3>
+          <p data-i18n="p1_p">Converts Tifinagh, Arabic-script Tarifit, Arabizi chat digits, numbers, years, clock times, and technical acronyms into unified phonetic Latin with Rifian schwa insertion.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="pipe-idx">STEP 02 · ACOUSTIC BACKBONE</span>
+          <h3 data-i18n="p2_h">OmniVoice Fine-Tuned for rif</h3>
+          <p data-i18n="p2_p">Adapted from k2-fsa/OmniVoice (Qwen3-0.6B + Higgs Audio Tokenizer) with merged Tarifit LoRA weights and language=None conditioning to preserve genuine Northern Moroccan prosody.</p>
+        </div>
+        <div class="pipe-step">
+          <span class="pipe-idx">STEP 03 · LONG-FORM SYNTHESIS</span>
+          <h3 data-i18n="p3_h">Zero-Shot &amp; Auto-Chunking</h3>
+          <p data-i18n="p3_p">Clones speaker timbre from 3–10 seconds of reference audio and transcript, automatically segmenting and crossfading long narratives into seamless 24 kHz audio.</p>
+        </div>
+      </div>
     </section>
 
-    <div class="section-title">
-      <h2>🚀 Quickstart</h2>
-      <span class="ar-h" dir="rtl">التشغيل السريع في Python</span>
-    </div>
-    <div class="code-card">
-      <button class="copy-btn" onclick="copyCode('qs-code', this)">Copy</button>
-      <pre id="qs-code">from tamount_tts import TamountTTS
+    <!-- Section 4: Developer Quickstart -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-k" data-i18n="sec4_k">04 / Developers</div>
+          <h2 data-i18n="sec4_h">Quickstart &amp; Citation</h2>
+        </div>
+      </div>
 
-tts = TamountTTS.from_pretrained("noname19x/Tamount-TTS-rif")
+      <div class="code-shell">
+        <div class="code-bar">
+          <div class="code-tabs" role="tablist">
+            <button class="code-tab active" type="button" onclick="switchCodeTab('py', this)">Python</button>
+            <button class="code-tab" type="button" onclick="switchCodeTab('install', this)">Install</button>
+            <button class="code-tab" type="button" onclick="switchCodeTab('bib', this)">BibTeX</button>
+          </div>
+          <button class="code-copy-btn" id="code-copy-btn" type="button" onclick="copyActiveCode()">Copy</button>
+        </div>
 
-# Works with Latin, Arabic-script Tarifit, Tifinagh, numbers &amp; code-switching:
-tts.synthesize(
-    "أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب.",
-    ref_audio="reference.wav",
-    ref_text="Mliḥ tiwecca ɣari lxedmet zic u zemmaɣ ca ɣejdsa",
-    output="out_rif.wav",
+        <pre class="code-body active" id="code-py"><span class="tk-kw">from</span> tamount_tts <span class="tk-kw">import</span> TamountTTS
+
+tts = TamountTTS.<span class="tk-fn">from_pretrained</span>(<span class="tk-str">"noname19x/Tamount-TTS-rif"</span>)
+
+<span class="tk-cm"># Supports Amazigh Latin, Tifinagh, Arabic-script Tarifit, numbers &amp; code-switching</span>
+tts.<span class="tk-fn">synthesize</span>(
+    <span class="tk-str">"أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب."</span>,
+    ref_audio=<span class="tk-str">"reference.wav"</span>,
+    ref_text=<span class="tk-str">"Mliḥ tiwecca ɣari lxedmet zic u zemmaɣ ca ɣejdsa"</span>,
+    output=<span class="tk-str">"out_rif.wav"</span>,
 )</pre>
-    </div>
 
-    <div class="section-title">
-      <h2>📜 Citation &amp; Responsible Use</h2>
-      <span class="ar-h" dir="rtl">الاستشهاد والاستخدام المسؤول</span>
-    </div>
-    <div class="code-card">
-      <button class="copy-btn" onclick="copyCode('bib-code', this)">Copy BibTeX</button>
-      <pre id="bib-code">@software{tamount_tts_2026,
+        <pre class="code-body" id="code-install"><span class="tk-cm"># 1. Install PyTorch matching your CUDA runtime</span>
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+
+<span class="tk-cm"># 2. Install OmniVoice backbone &amp; Tamount-TTS</span>
+pip install git+https://github.com/k2-fsa/OmniVoice.git
+git clone https://github.com/Ayoubly99x/Tamount-TTS.git
+cd Tamount-TTS &amp;&amp; pip install -r requirements.txt</pre>
+
+        <pre class="code-body" id="code-bib">@software{tamount_tts_2026,
   author = {Ayoubly99x},
   title  = {Tamount-TTS: Open-Weights Tarifit (Rifian Amazigh) Text-to-Speech &amp; 3-Script Engine},
   year   = {2026},
   url    = {https://github.com/Ayoubly99x/Tamount-TTS},
   note   = {Fine-tuned from k2-fsa/OmniVoice — Weights on https://huggingface.co/noname19x/Tamount-TTS-rif}
 }</pre>
-    </div>
+      </div>
+    </section>
 
     <footer>
-      <p>
-        <strong>Responsible Use:</strong> Always obtain explicit consent before cloning any real person's voice. All voices showcased on this page are synthetic.
-      </p>
-      <p>
-        Code: Apache-2.0 · Weights on <a href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">Hugging Face</a>: CC-BY-NC-4.0 (per upstream OmniVoice weights terms) ·
+      <div>
+        <p data-i18n="footer_resp">
+          <strong>Responsible Use:</strong> Always obtain explicit consent before cloning any real person's voice. All voices demonstrated on this showcase are synthetic non-real voices.
+        </p>
+        <p>Code: Apache-2.0 · Weights on Hugging Face: CC-BY-NC-4.0 (upstream OmniVoice weights terms).</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://huggingface.co/noname19x/Tamount-TTS-rif" target="_blank" rel="noopener">Hugging Face</a>
         <a href="https://github.com/Ayoubly99x/Tamount-TTS" target="_blank" rel="noopener">GitHub</a>
-      </p>
+        <a href="https://colab.research.google.com/github/Ayoubly99x/Tamount-TTS/blob/main/notebooks/Tamount_TTS_Gradio_Demo.ipynb" target="_blank" rel="noopener">Google Colab</a>
+      </div>
     </footer>
   </main>
+
+  <!-- Floating Bottom Studio Player Dock -->
+  <div class="dock" id="player-dock" role="region" aria-label="Now playing">
+    <div class="dock-controls">
+      <button class="dock-btn" type="button" onclick="playRelative(-1)" aria-label="Previous sample">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16"/></svg>
+      </button>
+      <button class="dock-btn main" id="dock-play-btn" type="button" onclick="toggleCurrentPlay()" aria-label="Play or pause">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+      </button>
+      <button class="dock-btn" type="button" onclick="playRelative(1)" aria-label="Next sample">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16"/></svg>
+      </button>
+    </div>
+    <div class="dock-center">
+      <div class="dock-top">
+        <span class="dock-title" id="dock-title">Track 01 · Nador Documentary</span>
+        <span class="dock-time" id="dock-time">0:00 / 0:28</span>
+      </div>
+      <div class="dock-seek" id="dock-seek" onclick="seekFromDock(event)">
+        <div class="dock-seek-fill" id="dock-seek-fill"></div>
+      </div>
+    </div>
+    <button class="dock-btn" type="button" onclick="closeDock()" aria-label="Stop and close player">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
   <script>
-    function copyCode(id, btn) {
-      const txt = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(txt).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = 'Copied ✓';
-        setTimeout(() => btn.textContent = orig, 1600);
+    /* =====================================================================
+       1. TRACK CATALOG (6 Alternating Male / Female Synthetic Samples)
+       ===================================================================== */
+    const TRACKS = [
+      {
+        id: '01',
+        gender: 'male',
+        tags: ['nador', 'male'],
+        src: 'audio/scene_01_male_nador_male_1_nador.mp3',
+        duration: 28.18,
+        voiceEn: 'Male · Nador',
+        voiceAr: 'صوت رجالي ١ · الناظور',
+        roleEn: 'Documentary Opening',
+        roleAr: 'تقديم وثائقي',
+        scriptTag: 'Latin',
+        textDir: 'ltr',
+        isMixed: false,
+        text: "Azul xawem maṛṛa zi Nnaḍur, aqay-i akidem di ṣṣut n Tamount!\nTtuṛaṯ n Arrif d tmeslayt n imezwura nneɣ ttuɣa tɛejjib-aneɣ aṭṭas, u ass-a s Tamount nezmer ad t-nḥfeḍ i tarwa nneɣ s ṣṣut aḥeqqani war itteffeɣ ca x tmaziɣt n camal n Lmeɣrib.\nMara txeṣṣed ad tarid taqṣiḍt, tazrawt niɣ leḥkayt, Tamount ad t-id-yeɣer deɣya am bnadem.",
+        ar: "مرحباً بكم جميعاً من الناظور، معكم في صوت تامونت! تراث الريف ولغة أجدادنا نحفظها اليوم بصوت حقيقي لأمازيغية شمال المغرب؛ أي قصة أو بحث يقرأه تامونت فوراً كالإنسان.",
+        norm: null,
+      },
+      {
+        id: '02',
+        gender: 'female',
+        tags: ['hoceima', 'female'],
+        src: 'audio/scene_02_female_hoceima_female_1_hoceima.mp3',
+        duration: 19.76,
+        voiceEn: 'Female · Al Hoceima',
+        voiceAr: 'صوت نسائي ١ · الحسيمة',
+        roleEn: 'Calm Explainer',
+        roleAr: 'شرح هادئ',
+        scriptTag: 'Latin',
+        textDir: 'ltr',
+        isMixed: false,
+        text: "Wah, tanemmirt zeg Nnaḍur, aqqa-yi da di Lḥusima ad awem ssegzuɣ mamc ittxeddam Tamount x tmaziɣt n imaziɣen n camal n Lmeɣrib.\nMara texsed ad tesled i tira nneɣ, wa yettɛeṭṭel bu u wa itteffuɣ bu x ṣṣut aḥeqqani: yezmer ad yeɣer tlatinit, tifinaɣ, ula lḥuruf n taɛrabt;\nuxa ad nessel ruxa i ṣṣut wis tlata ad awem issekn tira-ya.",
+        ar: "نعم، شكراً من الناظور! ها أنا في الحسيمة لأشرح كيف يعمل تامونت بلغة أمازيغ شمال المغرب: يقرأ اللاتينية وتيفيناغ وحتى الحروف العربية دون خروج عن الصوت الحقيقي.",
+        norm: null,
+      },
+      {
+        id: '03',
+        gender: 'male',
+        tags: ['hoceima', 'scripts', 'male'],
+        src: 'audio/scene_03_male_hoceima_male_2_hoceima.mp3',
+        duration: 27.08,
+        voiceEn: 'Male · Al Hoceima',
+        voiceAr: 'صوت رجالي ٢ · الحسيمة',
+        roleEn: '3-Script & Year 2026',
+        roleAr: 'الأبجديات الثلاث و2026',
+        scriptTag: 'Latin + ع + ⵜⵉⴼ',
+        textDir: 'rtl',
+        isMixed: true,
+        text: "Neccin di Lḥusima ɣaneɣ tmaziɣt d tussna n imezwura, u mara tmun ṯuḏaṯ nneɣ wa nettwettu bu.\nأزول، تامونت يزمر أذ يغر ثاريفيت ن إيمازيغن ن شمال ن لمغريب س 3 ن ثيريوين، حتا غر 2026.\nⴰⵣⵓⵍ, ⵜⴰⵎⵓⵏⵜ ⴷ ⵚⵚⵓⵜ ⵏ ⵜⴰⵔⵉⴼⵉⵜ ⵏ ⵉⵎⴰⵣⵉⵖⴻⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⴻⵖⵔⵉⴱ, ⵎⴰⵕⵕⴰ ⵏⴻⵜⵜⵎⵓⵏ ⴷ ⵉⵊⵊⴻⵏ.",
+        ar: "نحن في الحسيمة نعتز بالأمازيغية ومعرفة الأجداد. تامونت يقرأ الريفية لغة أمازيغ شمال المغرب بالكتابات الثلاث حتى عام 2026 — ومعاً نتوحد في صوت واحد.",
+        norm: "Neccin di Lḥusima ɣaneɣ tmaziɣt d tussna n imezwura, u mara tmun ṯuḏaṯ nneɣ wa nettwettu bu. azul, tamunt yezmer aḏ yɣer ṯarifit n imaziɣn n cmal n lemeɣrib s tlata n ṯireywin, ḥta ɣr alfayen u setta u ɛecrin. azul, tamunt d ṣṣut n tarifit n imaziɣen n camal n lmeɣrib, maṛṛa nettmun d ijjen.",
+      },
+      {
+        id: '04',
+        gender: 'female',
+        tags: ['hoceima', 'scripts', 'female'],
+        src: 'audio/scene_04_female_scripts_female_2_scripts.mp3',
+        duration: 20.10,
+        voiceEn: 'Female · Al Hoceima',
+        voiceAr: 'صوت نسائي ٢ · الحسيمة',
+        roleEn: 'Numbers, Time & Tifinagh',
+        roleAr: 'أرقام وساعة وتيفيناغ',
+        scriptTag: 'ع + ⵜⵉⴼ + 3:30',
+        textDir: 'rtl',
+        isMixed: true,
+        text: "أزول، نشّين غانغ ثاريفيت ن إيمازيغن ن شمال ن لمغريب؛ مارا غانغ 5 ن ييدليسن ذ 536 ن تسنيوين، تامونت يزمر أذ ثن يغر غر 3:30.\nⴰⵣⵓⵍ, ⵜⴰⵔⵉⴼⵉⵜ ⴷ ⵜⵓⵜⵍⴰⵢⵜ ⵏ ⵉⵎⴰⵣⵉⵖⴻⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⴻⵖⵔⵉⴱ; ⵔⵓⵅⴰ ⴰⴷ ⵏⴻⵙⵙⴻⵍ ⵉ ⵉⵊⵊⴻⵏ ⵜⵏⴻⵇⵇⵉⵙⵜ ⵙ ⵚⵚⵓⵜ ⵏ ⵡⴰⵔⵢⴰⵣ ⵣⵉ ⴰⵔⵔⵉⴼ.",
+        ar: "مرحباً، لدينا الريفية لغة أمازيغ شمال المغرب؛ 5 كتب و536 صفحة يقرأها تامونت عند الساعة 3:30 تلقائياً — والآن لنستمع لقصة ريفية بصوت الرجل!",
+        norm: "azul, neccin ɣanɣ ṯarifit n imaziɣn n cmal n lemeɣrib; mara ɣanɣ xemsa n yidlisn ḏ xemsmya u setta u tlatin n teseneywin, tamunt yezmer aḏ ṯn yɣer ɣr tlata u neṣṣ. azul, tarifit d tutlayt n imaziɣen n camal n lmeɣrib; ruxa ad nessel i ijjen tneqqist s ṣṣut n waryaz zi arrif.",
+      },
+      {
+        id: '05',
+        gender: 'male',
+        tags: ['story', 'male'],
+        wide: false,
+        src: 'audio/scene_05_male_story_male_3_story.mp3',
+        duration: 51.90,
+        voiceEn: 'Male · Storyteller',
+        voiceAr: 'صوت رجالي ٣ · السرد القصصي',
+        roleEn: 'Long-Form Story (52s · The Elder & The Donkey)',
+        roleAr: 'اختبار ثبات السرد الطويل — 52ث (الشيخ والحمار)',
+        scriptTag: '52s · Latin',
+        textDir: 'ltr',
+        isMixed: false,
+        text: "Iwa sslem ruxa i ijjen tneqqist tameẓyant zi Arrif, ḥuma ad teẓrem mamc ittkemmel ṣṣut war ibeddel!\nṢṣbeḥ zic, qber ad d-tali tfuct, ṛuḥeɣ ɣa ssuq ameqqṛan ad sɣeɣ iserman, aɣṛum d tẓuṛin.\nMaca rḥar tuɣa iqqeṣeḥ aṭṭas; aṣemmiḍ itteqqes deg wudem, anẓaṛ ikkat war itteḥbis, abrid qqaɛ yeccuṛ d iẓṛan d waman iṣemmiḍen.\nDi tɣmeṛt n webrid, ẓṛiɣ ijjen wemɣaṛ ibedd zzat i weɣyur-nnes, ittxemmim u yessɣuyyu xas s qqaɛ jjehed-nnes.\nQqeṛbeɣ ɣa-s, seqsiɣ-t: ay ɛemmi, mayemmi tɛeṣṣbeḍ ammu?\nIxzeṛ dayi s tiṭṭawin-nnes, inna-yi: tlata n tsaɛtin ruxa necc ṛajiɣ-t ad iɛdu abrid, maca iqqim ibedd am weẓṛu, war itteḥeṛṛik war itteqber ad yuyur!\nXmi ẓṛiɣ ammu, kkseɣ-d ijjen uṭeṛf n weɣṛum zeg uqṛab-inu uciɣ-as-t; deɣya iṭṭef-it s tɣemas-nnes, yuzzer iffeɣ zeg webrid am wejḍiḍ!\nNecc d wemɣaṛ-nni neḍḥec aṭṭas, nseqsa ixef-nneɣ: ma d aɣyur i iḥeṛcen, niɣ d neccin i ittxemmimen cwayt?",
+        ar: "حكاية ريفية كاملة لاختبار ثبات الصوت على النصوص الطويلة: في صباح بارد ممطر ذاهباً للسوق، رأيت شيخاً يصيح على حماره العنيد الذي رفض التحرك ثلاث ساعات؛ فأعطيته قطعة خبز من حقيبتي فركض كالطائر وضحكنا معاً متسائلين: أهو الحمار الأذكى أم نحن؟",
+        norm: null,
+      },
+      {
+        id: '06',
+        gender: 'female',
+        tags: ['nador', 'female'],
+        src: 'audio/scene_06_female_nador_female_3_nador.mp3',
+        duration: 18.84,
+        voiceEn: 'Female · Nador',
+        voiceAr: 'صوت نسائي ٣ · الناظور',
+        roleEn: 'Warm Presenter',
+        roleAr: 'تقديم دافئ',
+        scriptTag: 'Latin',
+        textDir: 'ltr',
+        isMixed: false,
+        text: "Azul xawem maṛṛa! Qber ma ad nebda, zzuɣ ad awem iniɣ belli necc d Tamount, ṣṣut amezwaru n tmaziɣt n Arrif, aqay-i ruxa akidem zi Nnaḍur.\nMaṛṛa min ma texsed ad t-tariḍ s tmaziɣt, necc ad t-id-ɣreɣ deɣya s ijjen ṣṣut iṣfan am bnadem, war ittxewwiḍ ca;\nu ɛawed ad jjeɣ awar ruxa ɣa Lḥusima bac ad awem ikemmel ṣṣut wis tnayen.",
+        ar: "مرحباً بكم جميعاً! أنا تامونت، الصوت الأول للأمازيغية الريفية من الناظور. كل ما تريد كتابته بالأمازيغية سأقرأه فوراً بصوت صافٍ كالإنسان دون ارتباك.",
+        norm: null,
+      }
+    ];
+
+    /* =====================================================================
+       2. I18N (EN / AR)
+       ===================================================================== */
+    const I18N = {
+      en: {
+        nav_samples: 'Audio Samples',
+        nav_engine: '3-Script Engine',
+        nav_arch: 'Architecture',
+        nav_code: 'Quickstart',
+        nav_weights: 'Weights',
+        hero_eyebrow: 'Open-Weights Speech Model · Tarifit (rif)',
+        hero_title: 'Natural Rifian Amazigh speech <span class="hero-accent">from any script.</span>',
+        hero_desc: 'Tamount-TTS is an open-weights Text-to-Speech and zero-shot voice cloning model fine-tuned for Tarifit (Northern Moroccan Amazigh). Write in Amazigh Latin, Tifinagh, or Arabic letters — with numbers and time expressions — and synthesize fluent speech from a few seconds of reference audio.',
+        cta_listen: 'Listen to Samples',
+        cta_colab: 'Run Colab Demo',
+        cta_hf: 'Hugging Face',
+        spec_backbone_k: 'Backbone',
+        spec_scripts_k: 'Input Scripts',
+        spec_cloning_k: 'Voice Cloning',
+        spec_cloning_v: '3–10s Zero-Shot',
+        spec_license_k: 'Code License',
+        quick_k: 'Featured Sample · Track 01',
+        quick_t: 'Nador Documentary · Male Voice (0:28)',
+        quick_play: 'Play',
+        quick_pause: 'Pause',
+        sec1_k: '01 / Audio Showcase',
+        sec1_h: 'Six Alternating Synthetic Voices',
+        sec1_sub: 'Click any waveform to seek in real time. Samples alternate Male and Female speakers across Nador, Al Hoceima, 3-script input, and long-form storytelling.',
+        flt_all: 'All (6)',
+        flt_nador: 'Nador',
+        flt_hoceima: 'Al Hoceima',
+        flt_scripts: '3-Script & Numbers',
+        flt_story: 'Long Story (52s)',
+        play_seq: 'Play Sequence (M → F)',
+        stop_seq: 'Playing Sequence…',
+        tab_text: 'Tarifit Text',
+        tab_ar: 'Arabic Meaning',
+        tab_norm: 'tamount_lang Output',
+        show_more: 'Read full 52s story',
+        show_less: 'Collapse story',
+        sec2_k: '02 / Live Front-End Sandbox',
+        sec2_h: 'Try the tamount_lang 3-Script Engine',
+        sec2_sub: 'Type Tarifit in Arabic letters, Tifinagh, or Latin with numbers, times, and abbreviations — preview how tamount_lang normalizes text before speech synthesis.',
+        pre_ar: 'Arabic Script + Time',
+        pre_tif: 'Tifinagh (ⵜⵉⴼⵉⵏⴰⵖ)',
+        pre_mix: 'Mixed + 2026',
+        pre_abbr: 'Abbreviations & Chat',
+        opt_spirants: 'Preserve Rifian spirants (ṯ / ḏ)',
+        wb_input: 'Input Text (Any Script)',
+        wb_output: 'Unified Tarifit Output (TTS-Ready)',
+        wb_hint: "Runs locally in your browser using tamount_lang's Tarifit tables.",
+        wb_legend: 'Highlighted tokens were automatically converted from Arabic, Tifinagh, digits, or abbreviations.',
+        sec3_k: '03 / How It Works',
+        sec3_h: 'End-to-End Rifian Speech Pipeline',
+        p1_h: 'tamount_lang Normalization',
+        p1_p: 'Converts Tifinagh, Arabic-script Tarifit, Arabizi chat digits, numbers, years, clock times, and technical acronyms into unified phonetic Latin with Rifian schwa insertion.',
+        p2_h: 'OmniVoice Fine-Tuned for rif',
+        p2_p: 'Adapted from k2-fsa/OmniVoice (Qwen3-0.6B + Higgs Audio Tokenizer) with merged Tarifit LoRA weights and language=None conditioning to preserve genuine Northern Moroccan prosody.',
+        p3_h: 'Zero-Shot & Auto-Chunking',
+        p3_p: 'Clones speaker timbre from 3–10 seconds of reference audio and transcript, automatically segmenting and crossfading long narratives into seamless 24 kHz audio.',
+        sec4_k: '04 / Developers',
+        sec4_h: 'Quickstart & Citation',
+        footer_resp: '<strong>Responsible Use:</strong> Always obtain explicit consent before cloning any real person\'s voice. All voices demonstrated on this showcase are synthetic non-real voices.',
+      },
+      ar: {
+        nav_samples: 'العينات الصوتية',
+        nav_engine: 'محرك الأبجديات',
+        nav_arch: 'البنية التقنية',
+        nav_code: 'التشغيل السريع',
+        nav_weights: 'الأوزان',
+        hero_eyebrow: 'نموذج صوتي مفتوح الأوزان · الأمازيغية الريفية (rif)',
+        hero_title: 'نطق أمازيغي ريفي طبيعي <span class="hero-accent">من أي أبجدية.</span>',
+        hero_desc: 'تامونت (Tamount-TTS) نموذج مفتوح الأوزان لتحويل النص إلى كلام واستنساخ الأصوات باللهجة الأمازيغية الريفية (شمال المغرب). اكتب له باللاتينية الأمازيغية، أو بتيفيناغ، أو بالحروف العربية مع الأرقام والساعات — ويحوّلها تلقائياً لصوت ريفي طبيعي.',
+        cta_listen: 'استمع للعينات',
+        cta_colab: 'جرّبه في Colab',
+        cta_hf: 'صفحة Hugging Face',
+        spec_backbone_k: 'النواة',
+        spec_scripts_k: 'الأبجديات',
+        spec_cloning_k: 'الاستنساخ',
+        spec_cloning_v: 'صوتي خلال 3–10ث',
+        spec_license_k: 'رخصة الكود',
+        quick_k: 'عينة مميزة · المقطع 01',
+        quick_t: 'وثائقي بلهجة الناظور · صوت رجالي (0:28)',
+        quick_play: 'تشغيل',
+        quick_pause: 'إيقاف',
+        sec1_k: '01 / استوديو الاستماع',
+        sec1_h: 'ستة أصوات افتراضية متناوبة',
+        sec1_sub: 'انقر على أي موجة صوتية للتنقل المباشر. تتناوب المقاطع بين الأصوات الرجالية والنسائية بلهجتي الناظور والحسيمة، والأبجديات الثلاث، والسرد القصصي الطويل.',
+        flt_all: 'الكل (6)',
+        flt_nador: 'الناظور',
+        flt_hoceima: 'الحسيمة',
+        flt_scripts: 'الأبجديات والأرقام',
+        flt_story: 'القصة الطويلة (52ث)',
+        play_seq: 'تشغيل متتابع (رجل ← امرأة)',
+        stop_seq: 'جارٍ التشغيل المتتابع…',
+        tab_text: 'النص الريفي',
+        tab_ar: 'الترجمة العربية',
+        tab_norm: 'مخرج tamount_lang',
+        show_more: 'عرض القصة كاملة (52 ثانية)',
+        show_less: 'طيّ النص',
+        sec2_k: '02 / مختبر التحويل الحي',
+        sec2_h: 'جرّب محرّك الأبجديات الثلاث tamount_lang',
+        sec2_sub: 'اكتب بالريفية بالحروف العربية أو تيفيناغ أو اللاتينية مع أرقام وساعات واختصارات — وشاهد فوراً كيف يحوّلها المحرّك لصيغة صوتية جاهزة للنطق.',
+        pre_ar: 'حروف عربية + ساعة',
+        pre_tif: 'تيفيناغ (ⵜⵉⴼⵉⵏⴰⵖ)',
+        pre_mix: 'نص مخلّط + 2026',
+        pre_abbr: 'اختصارات وكتابة سريعة',
+        opt_spirants: 'الاحتفاظ بالحروف الريفية الرخوة (ṯ / ḏ)',
+        wb_input: 'النص المُدخَل (بأي أبجدية)',
+        wb_output: 'المخرج الصوتي الموحّد (جاهز للنموذج)',
+        wb_hint: 'يعمل مباشرة داخل متصفحك بالاعتماد على جداول tamount_lang الفعلية.',
+        wb_legend: 'الكلمات المظللة بالأصفر حُوّلت تلقائياً من العربية أو تيفيناغ أو الأرقام أو الاختصارات.',
+        sec3_k: '03 / آلية العمل',
+        sec3_h: 'مسار توليد الصوت الريفي من النص إلى الموجة',
+        p1_h: 'معالجة النص بـ tamount_lang',
+        p1_p: 'يحوّل تيفيناغ والريفية المكتوبة بالعربية والأرقام والساعات والاختصارات التقنية إلى لاتينية صوتية موحّدة مع إدراج السكون الصوتي الريفي (schwa).',
+        p2_h: 'نواة OmniVoice المدرَّبة على الريفية',
+        p2_p: 'مبنية على k2-fsa/OmniVoice (نواة Qwen3-0.6B ومرمّز Higgs الصوتي) بأوزان LoRA مدمجة ومضبوطة على الريفية للحفاظ على النبرة والإيقاع الطبيعي لشمال المغرب.',
+        p3_h: 'استنساخ صفري وتقطيع طويل تلقائي',
+        p3_p: 'يستنسخ بصمة الصوت من 3 إلى 10 ثوانٍ فقط مع نصها، ويقطّع القصص الطويلة ويدمجها تلقائياً بصوت نقي 24 كيلوهرتز.',
+        sec4_k: '04 / للمطورين',
+        sec4_h: 'التشغيل السريع والاستشهاد',
+        footer_resp: '<strong>الاستخدام المسؤول:</strong> يجب دائماً أخذ موافقة صريحة قبل استنساخ صوت أي شخص حقيقي. جميع الأصوات المعروضة في هذه الصفحة افتراضية وغير حقيقية.',
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-ar').classList.toggle('active', lang === 'ar');
+
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          if (key === 'footer_resp') el.innerHTML = dict[key];
+          else el.textContent = dict[key];
+        }
       });
+      document.getElementById('hero-title').innerHTML = dict.hero_title;
+
+      // Update dynamic card labels without tearing down waveform canvases
+      TRACKS.forEach((tr, idx) => {
+        const card = document.querySelector(`.track-card[data-idx="${idx}"]`);
+        if (!card) return;
+        card.querySelector('.voice-text').textContent = lang === 'ar' ? tr.voiceAr : tr.voiceEn;
+        card.querySelector('.track-role').textContent = lang === 'ar' ? tr.roleAr : tr.roleEn;
+        const tabText = card.querySelector('[data-trtab="text"]');
+        const tabAr = card.querySelector('[data-trtab="ar"]');
+        const tabNorm = card.querySelector('[data-trtab="norm"]');
+        if (tabText) tabText.textContent = dict.tab_text;
+        if (tabAr) tabAr.textContent = dict.tab_ar;
+        if (tabNorm) tabNorm.textContent = dict.tab_norm;
+        const expBtn = card.querySelector('.expand-link');
+        if (expBtn) {
+          const expanded = expBtn.dataset.expanded === '1';
+          expBtn.textContent = expanded ? dict.show_less : dict.show_more;
+        }
+      });
+      updateGlobalUI();
+    }
+
+    /* =====================================================================
+       3. CUSTOM STUDIO AUDIO ENGINE & REAL WAVEFORM SCRUBBER
+       ===================================================================== */
+    const NUM_BARS = 84;
+    const audioEl = new Audio();
+    audioEl.preload = 'metadata';
+    audioEl.crossOrigin = 'anonymous';
+
+    let activeIdx = -1;
+    let isPlaying = false;
+    let playSequence = false;
+    let playbackRate = 1.0;
+    let rafId = null;
+    let audioCtx = null;
+
+    const peaksCache = new Map();
+    const canvasMap = new Map();
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function fallbackPeaks(seed) {
+      const arr = new Float32Array(NUM_BARS);
+      let x = (seed + 1) * 9301 + 49297;
+      for (let i = 0; i < NUM_BARS; i++) {
+        x = (x * 16807) % 2147483647;
+        const n = (x % 1000) / 1000;
+        const env = Math.sin((i / (NUM_BARS - 1)) * Math.PI);
+        const cadence = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.42 + seed * 1.7));
+        arr[i] = Math.max(0.14, Math.min(0.96, (0.22 + 0.72 * n * cadence) * (0.45 + 0.55 * env)));
+      }
+      return arr;
+    }
+
+    async function decodeRealPeaks(idx) {
+      if (peaksCache.has(idx) && peaksCache.get(idx).real) return;
+      try {
+        const res = await fetch(TRACKS[idx].src);
+        if (!res.ok) return;
+        const buf = await res.arrayBuffer();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        const decoded = await audioCtx.decodeAudioData(buf.slice(0));
+        const ch = decoded.getChannelData(0);
+        const block = Math.floor(ch.length / NUM_BARS);
+        const peaks = new Float32Array(NUM_BARS);
+        let maxP = 0.001;
+        for (let i = 0; i < NUM_BARS; i++) {
+          let sum = 0;
+          const start = i * block;
+          const step = Math.max(1, Math.floor(block / 120));
+          let count = 0;
+          for (let j = 0; j < block; j += step) {
+            const v = Math.abs(ch[start + j] || 0);
+            sum += v * v;
+            count++;
+          }
+          const rms = Math.sqrt(sum / Math.max(1, count));
+          peaks[i] = rms;
+          if (rms > maxP) maxP = rms;
+        }
+        for (let i = 0; i < NUM_BARS; i++) {
+          peaks[i] = Math.max(0.10, Math.min(1.0, Math.pow(peaks[i] / maxP, 0.78)));
+        }
+        peaksCache.set(idx, { data: peaks, real: true });
+        drawWave(idx);
+      } catch (_) {
+        // Keep clean deterministic silhouette if offline/file:// blocks fetch
+      }
+    }
+
+    function drawWave(idx, hoverFrac = -1) {
+      const canvas = canvasMap.get(idx);
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+
+      const entry = peaksCache.get(idx) || { data: fallbackPeaks(idx), real: false };
+      const peaks = entry.data;
+      const progress = (idx === activeIdx && audioEl.duration > 0)
+        ? Math.max(0, Math.min(1, audioEl.currentTime / audioEl.duration))
+        : 0;
+
+      const isFemale = TRACKS[idx].gender === 'female';
+      const activeColor = isFemale ? '#B45309' : '#1D4ED8';
+      const hoverColor = isFemale ? '#D97706' : '#60A5FA';
+      const idleColor = '#D5D8E0';
+
+      const slot = w / NUM_BARS;
+      const barW = Math.max(2 * dpr, slot * 0.56);
+      const cy = h / 2;
+      const maxH = h * 0.84;
+
+      for (let i = 0; i < NUM_BARS; i++) {
+        const frac = (i + 0.5) / NUM_BARS;
+        const bh = Math.max(4 * dpr, peaks[i] * maxH);
+        const x = i * slot + (slot - barW) / 2;
+        const y = cy - bh / 2;
+
+        if (frac <= progress) ctx.fillStyle = activeColor;
+        else if (hoverFrac >= 0 && frac <= hoverFrac) ctx.fillStyle = hoverColor;
+        else ctx.fillStyle = idleColor;
+
+        const r = barW / 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, bh, r);
+        ctx.fill();
+      }
+    }
+
+    function drawAllWaves() {
+      TRACKS.forEach((_, idx) => drawWave(idx));
+    }
+
+    function iconPlay(size = 15) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+    }
+    function iconPause(size = 15) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+    }
+
+    function renderScriptLines(text) {
+      return text.split('\n').map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '';
+        let cls = 'is-lat-line';
+        if (/[\u0600-\u06FF]/.test(trimmed)) cls = 'is-ar-line';
+        else if (/[\u2D30-\u2D7F]/.test(trimmed)) cls = 'is-tif-line';
+        return `<p class="tr-line ${cls}">${escapeHtml(trimmed)}</p>`;
+      }).join('');
+    }
+
+    function buildTrackCards() {
+      const grid = document.getElementById('tracks-grid');
+      grid.innerHTML = '';
+
+      TRACKS.forEach((tr, idx) => {
+        peaksCache.set(idx, { data: fallbackPeaks(idx), real: false });
+
+        const card = document.createElement('article');
+        card.className = `track-card${tr.wide ? ' is-featured-wide' : ''}`;
+        card.dataset.idx = idx;
+        card.dataset.gender = tr.gender;
+        card.dataset.tags = tr.tags.join(',');
+
+        const isStory = tr.id === '05';
+        const normTabHtml = tr.norm
+          ? `<button class="tr-tab" type="button" data-trtab="norm" onclick="switchCardTab(${idx}, 'norm', this)">${I18N[currentLang].tab_norm}</button>`
+          : '';
+        const normPanelHtml = tr.norm
+          ? `<div class="tr-panel is-norm" data-trpanel="norm">${escapeHtml(tr.norm)}</div>`
+          : '';
+        const expandHtml = isStory
+          ? `<button class="expand-link" type="button" data-expanded="0" onclick="toggleStoryExpand(${idx}, this)">${I18N[currentLang].show_more}</button>`
+          : '';
+
+        card.innerHTML = `
+          <div class="track-head">
+            <div class="track-id-wrap">
+              <span class="track-num">${tr.id}</span>
+              <span class="voice-pill ${tr.gender}">
+                <span class="voice-dot"></span>
+                <span class="voice-text">${tr.voiceEn}</span>
+              </span>
+            </div>
+            <div class="track-right-tags">
+              <span class="script-tag">${tr.scriptTag}</span>
+              <a class="dl-btn" href="${tr.src}" download title="Download MP3" aria-label="Download MP3">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+          <div class="track-role">${tr.roleEn}</div>
+
+          <div class="wave-player" dir="ltr">
+            <button class="play-circle" id="play-btn-${idx}" type="button" onclick="playTrack(${idx})" aria-label="Play track ${tr.id}">
+              ${iconPlay(15)}
+            </button>
+            <div class="wave-canvas-wrap" id="wave-wrap-${idx}">
+              <canvas class="wave-canvas" id="wave-canvas-${idx}"></canvas>
+              <span class="wave-hover-tip" id="wave-tip-${idx}">0:00</span>
+            </div>
+            <div class="time-readout" id="time-${idx}">0:00 / ${fmtTime(tr.duration)}</div>
+          </div>
+
+          <div class="transcript-box">
+            <div class="tr-tabs">
+              <button class="tr-tab active" type="button" data-trtab="text" onclick="switchCardTab(${idx}, 'text', this)">${I18N[currentLang].tab_text}</button>
+              <button class="tr-tab" type="button" data-trtab="ar" onclick="switchCardTab(${idx}, 'ar', this)">${I18N[currentLang].tab_ar}</button>
+              ${normTabHtml}
+            </div>
+            <div class="tr-panel active ${isStory ? 'story-clamp' : ''}" data-trpanel="text">${renderScriptLines(tr.text)}</div>
+            ${expandHtml}
+            <div class="tr-panel is-rtl" data-trpanel="ar">${escapeHtml(tr.ar)}</div>
+            ${normPanelHtml}
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        const canvas = card.querySelector(`#wave-canvas-${idx}`);
+        const wrap = card.querySelector(`#wave-wrap-${idx}`);
+        const tip = card.querySelector(`#wave-tip-${idx}`);
+        canvasMap.set(idx, canvas);
+
+        wrap.addEventListener('mousemove', (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const dur = (idx === activeIdx && audioEl.duration > 0) ? audioEl.duration : tr.duration;
+          tip.textContent = fmtTime(frac * dur);
+          tip.style.left = `${frac * 100}%`;
+          drawWave(idx, frac);
+        });
+        wrap.addEventListener('mouseleave', () => drawWave(idx, -1));
+        wrap.addEventListener('click', (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          seekTrack(idx, frac);
+        });
+      });
+
+      requestAnimationFrame(() => {
+        drawAllWaves();
+        // Lazy-decode real MP3 waveforms progressively in background
+        TRACKS.forEach((_, idx) => {
+          setTimeout(() => decodeRealPeaks(idx), 120 * idx);
+        });
+      });
+    }
+
+    function switchCardTab(idx, panelName, btn) {
+      const card = document.querySelector(`.track-card[data-idx="${idx}"]`);
+      if (!card) return;
+      card.querySelectorAll('.tr-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      card.querySelectorAll('.tr-panel').forEach((p) => {
+        p.classList.toggle('active', p.dataset.trpanel === panelName);
+      });
+      const expBtn = card.querySelector('.expand-link');
+      if (expBtn) expBtn.style.display = panelName === 'text' ? '' : 'none';
+    }
+
+    function toggleStoryExpand(idx, btn) {
+      const card = document.querySelector(`.track-card[data-idx="${idx}"]`);
+      const panel = card.querySelector('[data-trpanel="text"]');
+      const expanded = btn.dataset.expanded === '1';
+      btn.dataset.expanded = expanded ? '0' : '1';
+      panel.classList.toggle('story-clamp', expanded);
+      btn.textContent = expanded ? I18N[currentLang].show_more : I18N[currentLang].show_less;
+    }
+
+    function filterTracks(tag, btn) {
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.track-card').forEach((card) => {
+        const tags = (card.dataset.tags || '').split(',');
+        const show = tag === 'all' || tags.includes(tag);
+        card.classList.toggle('hidden', !show);
+      });
+      requestAnimationFrame(drawAllWaves);
+    }
+
+    function setSpeed(rate, btn) {
+      playbackRate = rate;
+      audioEl.playbackRate = rate;
+      document.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function playTrack(idx) {
+      decodeRealPeaks(idx);
+      if (activeIdx === idx) {
+        if (audioEl.paused) {
+          audioEl.playbackRate = playbackRate;
+          audioEl.play().catch(() => {});
+        } else {
+          audioEl.pause();
+        }
+        return;
+      }
+      const prev = activeIdx;
+      activeIdx = idx;
+      audioEl.src = TRACKS[idx].src;
+      audioEl.playbackRate = playbackRate;
+      audioEl.play().catch(() => {});
+      if (prev >= 0) drawWave(prev);
+      updateGlobalUI();
+    }
+
+    function seekTrack(idx, frac) {
+      decodeRealPeaks(idx);
+      if (activeIdx !== idx) {
+        const prev = activeIdx;
+        activeIdx = idx;
+        audioEl.src = TRACKS[idx].src;
+        audioEl.playbackRate = playbackRate;
+        const onMeta = () => {
+          audioEl.currentTime = frac * (audioEl.duration || TRACKS[idx].duration);
+          audioEl.play().catch(() => {});
+          audioEl.removeEventListener('loadedmetadata', onMeta);
+        };
+        audioEl.addEventListener('loadedmetadata', onMeta);
+        if (prev >= 0) drawWave(prev);
+      } else {
+        const dur = audioEl.duration || TRACKS[idx].duration;
+        audioEl.currentTime = frac * dur;
+        if (audioEl.paused) audioEl.play().catch(() => {});
+      }
+      updateGlobalUI();
+    }
+
+    function togglePlayAll() {
+      playSequence = !playSequence;
+      if (playSequence) {
+        if (activeIdx < 0 || audioEl.paused) playTrack(activeIdx < 0 ? 0 : activeIdx);
+      }
+      updateGlobalUI();
+    }
+
+    function toggleCurrentPlay() {
+      if (activeIdx < 0) return playTrack(0);
+      if (audioEl.paused) audioEl.play().catch(() => {});
+      else audioEl.pause();
+    }
+
+    function playRelative(delta) {
+      const next = activeIdx < 0 ? 0 : (activeIdx + delta + TRACKS.length) % TRACKS.length;
+      playTrack(next);
+    }
+
+    function seekFromDock(e) {
+      if (activeIdx < 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audioEl.currentTime = frac * (audioEl.duration || TRACKS[activeIdx].duration);
+      updateProgressFrame();
+    }
+
+    function closeDock() {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      playSequence = false;
+      const old = activeIdx;
+      activeIdx = -1;
+      isPlaying = false;
+      if (old >= 0) drawWave(old);
+      updateGlobalUI();
+    }
+
+    function updateProgressFrame() {
+      if (activeIdx >= 0) {
+        const dur = audioEl.duration || TRACKS[activeIdx].duration;
+        const cur = audioEl.currentTime || 0;
+        const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+        const tEl = document.getElementById(`time-${activeIdx}`);
+        if (tEl) tEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+        document.getElementById('dock-time').textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+        document.getElementById('dock-seek-fill').style.width = `${pct}%`;
+        drawWave(activeIdx);
+      }
+      if (isPlaying) {
+        rafId = requestAnimationFrame(updateProgressFrame);
+      }
+    }
+
+    function updateGlobalUI() {
+      const dict = I18N[currentLang];
+      const dock = document.getElementById('player-dock');
+      dock.classList.toggle('visible', activeIdx >= 0);
+
+      const seqBtn = document.getElementById('play-all-btn');
+      seqBtn.classList.toggle('active', playSequence && isPlaying);
+      seqBtn.querySelector('span').textContent = (playSequence && isPlaying) ? dict.stop_seq : dict.play_seq;
+
+      const quickCard = document.getElementById('quick-listen-card');
+      const quickPill = document.getElementById('quick-play-pill');
+      const track0Playing = activeIdx === 0 && isPlaying;
+      quickCard.classList.toggle('is-playing', track0Playing);
+      quickPill.innerHTML = `${track0Playing ? iconPause(12) : iconPlay(12)} <span>${track0Playing ? dict.quick_pause : dict.quick_play}</span>`;
+
+      document.getElementById('dock-play-btn').innerHTML = isPlaying ? iconPause(15) : iconPlay(15);
+
+      if (activeIdx >= 0) {
+        const tr = TRACKS[activeIdx];
+        const v = currentLang === 'ar' ? tr.voiceAr : tr.voiceEn;
+        const r = currentLang === 'ar' ? tr.roleAr : tr.roleEn;
+        document.getElementById('dock-title').textContent = `${tr.id} · ${v} — ${r}`;
+      }
+
+      TRACKS.forEach((tr, idx) => {
+        const card = document.querySelector(`.track-card[data-idx="${idx}"]`);
+        const btn = document.getElementById(`play-btn-${idx}`);
+        const playingThis = idx === activeIdx && isPlaying;
+        if (card) card.classList.toggle('is-playing', playingThis);
+        if (btn) btn.innerHTML = playingThis ? iconPause(15) : iconPlay(15);
+        if (idx !== activeIdx) {
+          const tEl = document.getElementById(`time-${idx}`);
+          if (tEl) tEl.textContent = `0:00 / ${fmtTime(tr.duration)}`;
+        }
+      });
+    }
+
+    audioEl.addEventListener('play', () => {
+      isPlaying = true;
+      updateGlobalUI();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateProgressFrame);
+    });
+    audioEl.addEventListener('pause', () => {
+      isPlaying = false;
+      cancelAnimationFrame(rafId);
+      updateGlobalUI();
+      if (activeIdx >= 0) drawWave(activeIdx);
+    });
+    audioEl.addEventListener('ended', () => {
+      isPlaying = false;
+      cancelAnimationFrame(rafId);
+      if (playSequence && activeIdx + 1 < TRACKS.length) {
+        playTrack(activeIdx + 1);
+      } else {
+        playSequence = false;
+        updateGlobalUI();
+      }
+    });
+
+    window.addEventListener('resize', () => drawAllWaves());
+
+    /* =====================================================================
+       4. CLIENT-SIDE tamount_lang 3-SCRIPT ENGINE (Faithful JS Port)
+       ===================================================================== */
+    const TIF_MAP = {
+      'ⴰ':'a','ⴱ':'b','ⴲ':'b','ⴳ':'g','ⴴ':'g','ⴵ':'dj','ⴶ':'dj','ⴷ':'d','ⴸ':'d','ⴹ':'ḍ','ⴺ':'ḍ',
+      'ⴻ':'e','ⴼ':'f','ⴽ':'k','ⴾ':'k','ⴿ':'k','ⵀ':'h','ⵁ':'h','ⵂ':'h','ⵃ':'ḥ','ⵄ':'ɛ','ⵅ':'x','ⵆ':'x',
+      'ⵇ':'q','ⵈ':'q','ⵉ':'i','ⵊ':'j','ⵋ':'j','ⵌ':'j','ⵍ':'l','ⵎ':'m','ⵏ':'n','ⵐ':'ny','ⵑ':'ng','ⵒ':'p',
+      'ⵓ':'u','ⵔ':'r','ⵕ':'ṛ','ⵖ':'ɣ','ⵗ':'ɣ','ⵘ':'ɣ','ⵙ':'s','ⵚ':'ṣ','ⵛ':'c','ⵜ':'t','ⵝ':'t','ⵞ':'tc',
+      'ⵟ':'ṭ','ⵠ':'v','ⵡ':'w','ⵢ':'y','ⵣ':'z','ⵤ':'z','ⵥ':'ẓ','ⵦ':'e','ⵧ':'o','ⵯ':'w','⵰':' ','⵿':''
+    };
+    const TIF_LABIAL = {'ⴳⵯ':'gw','ⴽⵯ':'kw','ⵇⵯ':'qw','ⵖⵯ':'ɣw','ⵅⵯ':'xw'};
+    const TIF_SPIR = {'ⴸ':'ḏ','ⵝ':'ṯ'};
+
+    const AR_MAP = {
+      'أ':'a','إ':'i','آ':'a','ا':'a','ب':'b','ت':'t','ث':'t','ج':'j','ح':'ḥ','خ':'x','د':'d','ذ':'d',
+      'ر':'r','ڑ':'r','ڒ':'r','ز':'z','س':'s','ش':'c','ص':'ṣ','ض':'ḍ','ط':'ṭ','ظ':'ẓ','ع':'ɛ','غ':'ɣ',
+      'ف':'f','ق':'q','ك':'k','ڭ':'g','گ':'g','ݣ':'g','ل':'l','م':'m','ن':'n','ه':'h','ة':'t','و':'w',
+      'ي':'y','ى':'y','پ':'p','ڤ':'v','ڨ':'v','چ':'tc','ء':'','ئ':'y','ؤ':'w'
+    };
+    const AR_SPIR = {'ث':'ṯ','ذ':'ḏ','ڑ':'ř','ڒ':'ř'};
+    const AR_EXC = {
+      'أزول':'azul','أوال':'awal','أمان':'aman','أخام':'axxam','تافوكت':'tafukt','ثامازيغت':'tamaziɣt',
+      'ثاريفيت':'tarifit','نيش':'nec','شيك':'cek','نشنين':'necnin','ماين':'min','مين':'min','أريفي':'arifi',
+      'تادارت':'taddart','إيغرم':'iɣrem','وار':'war','أد':'ad','غا':'ɣa','مليح':'mliḥ','شويط':'cwayt',
+      'خ':'x','غف':'ɣef','ثامورث':'tamurt','أرغاز':'argaz','ثامغارث':'tamɣart','إيمذانن':'imdanen',
+      'أبركان':'aberkan','أدرار':'adrar','إيغزر':'iɣzer','أفوس':'afus','إينو':'inu','إينس':'ines',
+      'تيفاوين':'tifawin','نغ':'nneɣ','نخ':'nnex','ثوثلايث':'tutlayt','ذ':'d','ن':'n'
+    };
+    const AR_SPIR_EXC = {
+      'ثامازيغت':'ṯamaziɣt','ثاريفيت':'ṯarifit','ثامورث':'ṯamurṯ','ثامغارث':'ṯamɣarṯ',
+      'إيمذانن':'imḏanen','ثافوكت':'ṯafukt','ثوثلايث':'ṯuṯlayṯ','ذ':'ḏ'
+    };
+    const ABBR_RIF = {
+      PDF:'pi di ef', USB:'yu es bi', AI:'ay ay', API:'ey pi ay', URL:'yu ar el',
+      HTML:'eytc ti em el', JSON:'jeyson', TTS:'ti ti es', ASR:'ey es ar', GPU:'ji pi yu',
+      CPU:'si pi yu', RAM:'ram', TV:'ti vi', GPS:'ji pi es', SMS:'es em es',
+      VIP:'vi ay pi', WiFi:'way fay', IRCAM:'irkam', ONCF:'o en si ef', CNSS:'si en es es'
+    };
+
+    const RIF_ONES = ['ṣifer','ijjen','tnayen','tlata','rebɛa','xemsa','setta','sebɛa','tmenya','tesɛa',
+      'ɛecra','ḥdaɛc','tnaɛc','tletṭaɛc','rbeɛṭaɛc','xemsṭaɛc','seṭṭaɛc','sbeɛṭaɛc','tmenṭaɛc','tesɛaṭaɛc'];
+    const RIF_TENS = ['','ɛecra','ɛecrin','tlatin','rebɛin','xemsin','settin','sebɛin','tmanin','tesɛin'];
+    const RIF_HUND = ['','mya','mitayen','teltmya','rebɛmya','xemsmya','settmya','sebɛmya','tmenmya','tesɛmya'];
+    const RIF_THOU = {3:'teltalaf',4:'rebɛalaf',5:'xemsalaf',6:'settalaf',7:'sebɛalaf',8:'tmenalaf',9:'tesɛalaf',10:'ɛecralaf'};
+
+    function rifUnder1000(n) {
+      const parts = [];
+      const h = Math.floor(n / 100);
+      if (h) parts.push(RIF_HUND[h]);
+      const rem = n % 100;
+      if (rem) {
+        if (rem < 20) parts.push(RIF_ONES[rem]);
+        else {
+          const o = rem % 10, t = RIF_TENS[Math.floor(rem / 10)];
+          if (o === 1) parts.push('waḥed u ' + t);
+          else if (o) parts.push(`${RIF_ONES[o]} u ${t}`);
+          else parts.push(t);
+        }
+      }
+      return parts.join(' u ');
+    }
+
+    function rifNumber(n) {
+      if (!Number.isFinite(n) || n < 0) return String(n);
+      if (n === 0) return 'ṣifer';
+      if (n < 1000) return rifUnder1000(n);
+      if (n < 1000000) {
+        const th = Math.floor(n / 1000), rem = n % 1000;
+        let head = th === 1 ? 'alef' : th === 2 ? 'alfayen' : (RIF_THOU[th] || `${rifUnder1000(th)} alef`);
+        return rem ? `${head} u ${rifUnder1000(rem)}` : head;
+      }
+      return String(n);
+    }
+
+    function rifTime(h, m) {
+      const h12 = ((h % 12) + 12) % 12 || 12;
+      const hs = RIF_ONES[h12] || rifNumber(h12);
+      if (m === 0) return hs;
+      if (m === 15) return `${hs} u rbeɛ`;
+      if (m === 30) return `${hs} u neṣṣ`;
+      if (m === 45) return `${RIF_ONES[(h12 % 12) + 1]} qell rbeɛ`;
+      return `${hs} u ${rifNumber(m)}`;
+    }
+
+    function insertSchwa(word) {
+      const vowels = new Set('aeiuoAEIUO');
+      const isCons = (c) => /\p{L}/u.test(c) && !vowels.has(c);
+      const chars = Array.from(word);
+      const out = [];
+      let i = 0;
+      while (i < chars.length) {
+        if (!isCons(chars[i])) { out.push(chars[i++]); continue; }
+        let j = i;
+        while (j < chars.length && isCons(chars[j])) j++;
+        const cl = chars.slice(i, j);
+        if (cl.length < 3) out.push(...cl);
+        else if (cl.length === 3) {
+          if (cl[0] === cl[1] || j === chars.length) out.push(cl[0], cl[1], 'e', cl[2]);
+          else out.push(cl[0], 'e', cl[1], cl[2]);
+        } else {
+          for (let k = 0; k < cl.length; k++) {
+            out.push(cl[k]);
+            if (cl.length - k >= 3 && k + 1 < cl.length && cl[k] !== cl[k + 1]) out.push('e');
+          }
+        }
+        i = j;
+      }
+      return out.join('');
+    }
+
+    function convertTifinaghRun(run, keepSpir) {
+      const out = [];
+      for (let i = 0; i < run.length; i++) {
+        const pair = run.slice(i, i + 2);
+        if (TIF_LABIAL[pair]) { out.push(TIF_LABIAL[pair]); i++; continue; }
+        const ch = run[i];
+        out.push((keepSpir && TIF_SPIR[ch]) ? TIF_SPIR[ch] : (TIF_MAP[ch] ?? ch));
+      }
+      return out.join('');
+    }
+
+    function convertArabicWord(word, keepSpir) {
+      const diacRe = /[\u0640\u064B-\u0652\u0670]/g;
+      const bare = word.replace(diacRe, '');
+      if (!bare) return '';
+      if (keepSpir && AR_SPIR_EXC[bare]) return AR_SPIR_EXC[bare];
+      if (AR_EXC[bare]) return AR_EXC[bare];
+
+      const units = [];
+      for (const ch of word) {
+        if (ch === '\u0640') continue;
+        if (ch === '\u0651') { if (units.length) units[units.length - 1].sh = true; continue; }
+        if (ch === '\u0652') { if (units.length) units[units.length - 1].sk = true; continue; }
+        if (/[\u064B-\u0650\u0670]/.test(ch)) {
+          if (units.length) units[units.length - 1].v = ch === '\u064E' || ch === '\u0670' ? 'a' : ch === '\u0650' ? 'i' : ch === '\u064F' ? 'u' : null;
+          continue;
+        }
+        units.push({ ch, sh: false, v: null, sk: false });
+      }
+
+      const vowelLetters = new Set(['ا','أ','إ','آ','و','ي','ى']);
+      const out = [];
+      let lastV = null;
+      for (let i = 0; i < units.length; i++) {
+        const { ch, sh, v, sk } = units[i];
+        if (i === 0 && (ch === 'أ' || ch === 'إ' || ch === 'آ' || ch === 'ا')) {
+          if (ch === 'إ') {
+            out.push('i'); lastV = 'i';
+            if (i + 1 < units.length && units[i + 1].ch === 'ي' && !units[i + 1].sh && !units[i + 1].v) i++;
+            continue;
+          }
+          const vv = v || 'a';
+          out.push(vv); lastV = vv;
+          if (vv === 'u' && i + 1 < units.length && units[i + 1].ch === 'و' && !units[i + 1].sh && !units[i + 1].v) i++;
+          if (vv === 'i' && i + 1 < units.length && units[i + 1].ch === 'ي' && !units[i + 1].sh && !units[i + 1].v) i++;
+          continue;
+        }
+        if (ch === 'ا') { if (lastV !== 'a') out.push('a'); lastV = 'a'; continue; }
+        if (ch === 'و') {
+          if (sh) { out.push('ww'); lastV = null; if (v) { out.push(v); lastV = v; } }
+          else if (v || sk || i === 0) { out.push('w'); lastV = null; if (v) { out.push(v); lastV = v; } }
+          else if (lastV === 'u') {}
+          else if (lastV === 'a' || lastV === 'i' || (i + 1 < units.length && vowelLetters.has(units[i + 1].ch))) { out.push('w'); lastV = null; }
+          else { out.push('u'); lastV = 'u'; }
+          continue;
+        }
+        if (ch === 'ي' || ch === 'ى') {
+          if (sh) { out.push('yy'); lastV = null; if (v) { out.push(v); lastV = v; } }
+          else if (v || sk || i === 0) { out.push('y'); lastV = null; if (v) { out.push(v); lastV = v; } }
+          else if (lastV === 'i') {}
+          else if (lastV === 'a' || lastV === 'u' || (i + 1 < units.length && vowelLetters.has(units[i + 1].ch))) { out.push('y'); lastV = null; }
+          else { out.push('i'); lastV = 'i'; }
+          continue;
+        }
+        const m = (keepSpir && AR_SPIR[ch]) ? AR_SPIR[ch] : (AR_MAP[ch] ?? ch);
+        if (m) { out.push(sh ? (m.length === 1 ? m + m : m[0] + m) : m); lastV = null; }
+        if (v) { out.push(v); lastV = v; }
+      }
+      return insertSchwa(out.join(''));
+    }
+
+    function normalizeToken(tok, keepSpir) {
+      let cur = tok.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+      let changed = false;
+
+      // Clock time HH:MM
+      const tm = cur.match(/^(\d{1,2}):(\d{2})([.,;!?،؛]*)$/);
+      if (tm) {
+        return { out: rifTime(parseInt(tm[1], 10), parseInt(tm[2], 10)) + tm[3], changed: true, kind: 'time' };
+      }
+
+      // Standalone integer
+      const nm = cur.match(/^(\d{1,6})([.,;!?،؛]*)$/);
+      if (nm) {
+        return { out: rifNumber(parseInt(nm[1], 10)) + nm[2], changed: true, kind: 'num' };
+      }
+
+      // Known abbreviations
+      const abm = cur.match(/^([A-Za-z]{2,5})([.,;!?،؛]*)$/);
+      if (abm) {
+        const up = abm[1].toUpperCase();
+        const found = Object.keys(ABBR_RIF).find((k) => k.toUpperCase() === up);
+        if (found) return { out: ABBR_RIF[found] + abm[2], changed: true, kind: 'abbr' };
+      }
+
+      // Tifinagh
+      if (/[\u2D30-\u2D7F]/.test(cur)) {
+        cur = cur.replace(/[\u2D30-\u2D7F]+/g, (r) => convertTifinaghRun(r, keepSpir));
+        changed = true;
+      }
+
+      // Arabic script
+      if (/[\u0621-\u065F\u0670-\u06D3]/.test(cur)) {
+        cur = cur.replace(/[\u0621-\u065F\u0670-\u06D3\u0640]+/g, (w) => convertArabicWord(w, keepSpir));
+        cur = cur.replace(/،/g, ',').replace(/؛/g, ';').replace(/؟/g, '?');
+        changed = true;
+      }
+
+      // Latin Arabizi digits + digraphs (gh/kh/ch/sh)
+      if (/[A-Za-z]/.test(cur)) {
+        const before = cur;
+        const chatMap = {'3':'ɛ','7':'ḥ','9':'q','5':'x'};
+        cur = cur.replace(/(?<=[A-Za-z])[3795]|[3795](?=[A-Za-z])/g, (d) => chatMap[d] || d);
+        cur = cur.replace(/gh/gi, (m) => m[0] === 'G' ? 'Ɣ' : 'ɣ')
+                 .replace(/kh/gi, (m) => m[0] === 'K' ? 'X' : 'x')
+                 .replace(/ch|sh/gi, (m) => m[0] === m[0].toUpperCase() ? 'C' : 'c');
+        if (!keepSpir) cur = cur.replace(/ṯ/g, 't').replace(/ḏ/g, 'd').replace(/ř/g, 'r');
+        if (cur !== before) changed = true;
+      }
+
+      return { out: cur, changed };
+    }
+
+    const PRESETS = [
+      'أزول، ثاريفيت ذ ثوثلايث ن إيمازيغن ن شمال ن لمغريب؛ غانغ 5 ن ييدليسن ذ 536 ن تسنيوين غر 3:30.',
+      'ⴰⵣⵓⵍ, ⵜⴰⵎⵓⵏⵜ ⴷ ⵚⵚⵓⵜ ⵏ ⵜⴰⵔⵉⴼⵉⵜ ⵏ ⵉⵎⴰⵣⵉⵖⴻⵏ ⵏ ⵛⴰⵎⴰⵍ ⵏ ⵍⵎⴻⵖⵔⵉⴱ.',
+      'Neccin di Lḥusima ɣaneɣ 3 ن ثيريوين، حتا غر 2026 — ⵎⴰⵕⵕⴰ ⵏⴻⵜⵜⵎⵓⵏ ⴷ ⵉⵊⵊⴻⵏ.',
+      'Azul xawem! 3afak ssek-ayi-d PDF n AI gh L7usima kh 14:30 s WiFi.'
+    ];
+
+    let lastSandboxPlain = '';
+
+    function loadPreset(idx, btn) {
+      document.querySelectorAll('.preset-chip').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('wb-input').value = PRESETS[idx];
+      runSandbox();
+    }
+
+    function runSandbox() {
+      const raw = document.getElementById('wb-input').value || '';
+      const keepSpir = document.getElementById('spirant-toggle').checked;
+      const badges = [];
+      if (/[\u0600-\u06FF]/.test(raw)) badges.push({ t: 'ARABIC', warm: true });
+      if (/[\u2D30-\u2D7F]/.test(raw)) badges.push({ t: 'TIFINAGH', warm: true });
+      if (/[A-Za-z]/.test(raw)) badges.push({ t: 'LATIN', warm: false });
+      if (/\d{1,2}:\d{2}/.test(raw)) badges.push({ t: 'TIME', warm: false });
+      else if (/\d/.test(raw)) badges.push({ t: 'NUMBERS', warm: false });
+
+      const badgeHost = document.getElementById('detect-badges');
+      badgeHost.innerHTML = badges.map((b) => `<span class="d-badge${b.warm ? ' warm' : ''}">${b.t}</span>`).join('');
+
+      const parts = raw.split(/(\s+)/);
+      const htmlOut = [];
+      const plainOut = [];
+
+      for (const p of parts) {
+        if (!p || /^\s+$/.test(p)) {
+          htmlOut.push(p);
+          plainOut.push(p);
+          continue;
+        }
+        const res = normalizeToken(p, keepSpir);
+        plainOut.push(res.out);
+        if (res.changed) {
+          htmlOut.push(`<span class="tok-changed">${escapeHtml(res.out)}</span>`);
+        } else {
+          htmlOut.push(escapeHtml(res.out));
+        }
+      }
+      lastSandboxPlain = plainOut.join('').trim();
+      document.getElementById('wb-output').innerHTML = htmlOut.join('') || '<span style="color:#94A3B8">…</span>';
+    }
+
+    function copySandboxOutput() {
+      if (!lastSandboxPlain) return;
+      navigator.clipboard.writeText(lastSandboxPlain).then(() => {
+        const b = document.getElementById('wb-copy-btn');
+        const old = b.textContent;
+        b.textContent = 'Copied ✓';
+        setTimeout(() => (b.textContent = old), 1400);
+      });
+    }
+
+    /* =====================================================================
+       5. CODE TABS & HELPERS
+       ===================================================================== */
+    let activeCodeId = 'code-py';
+    function switchCodeTab(id, btn) {
+      activeCodeId = 'code-' + id;
+      document.querySelectorAll('.code-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.code-body').forEach((el) => {
+        el.classList.toggle('active', el.id === activeCodeId);
+      });
+    }
+
+    function copyActiveCode() {
+      const txt = document.getElementById(activeCodeId).innerText;
+      navigator.clipboard.writeText(txt).then(() => {
+        const b = document.getElementById('code-copy-btn');
+        b.textContent = 'Copied ✓';
+        setTimeout(() => (b.textContent = 'Copy'), 1500);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* =====================================================================
+       6. INIT
+       ===================================================================== */
+    buildTrackCards();
+    loadPreset(0, document.querySelector('.preset-chip'));
+    if (new URLSearchParams(window.location.search).get('lang') === 'ar') {
+      setLang('ar');
     }
   </script>
 </body>
