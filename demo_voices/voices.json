@@ -1,0 +1,24 @@
+[
+  {
+    "id": "male_rif",
+    "file": "male_rif.wav",
+    "gender": "male",
+    "name_en": "Male · Rifian Broadcast",
+    "name_ar": "صوت رجالي · ريفي واضح",
+    "dialect_en": "Pan-Rifian · Crisp Narration",
+    "dialect_ar": "نبرة إذاعية ريفية واضحة",
+    "duration_sec": 5.76,
+    "ref_text": "Mic ijjin bac ad tesmuneḍ u ad tenkaḏ s izemmar timeqqranin ad tyawed agray n tussna i jjin imezwura."
+  },
+  {
+    "id": "female_rif",
+    "file": "female_rif.wav",
+    "gender": "female",
+    "name_en": "Female · Al Hoceima",
+    "name_ar": "صوت نسائي · الحسيمة",
+    "dialect_en": "Al Hoceima · Natural Studio",
+    "dialect_ar": "لهجة الحسيمة · نبرة طبيعية",
+    "duration_sec": 7.6,
+    "ref_text": "Wah, tanemmirt zeg Nnaḍur, aqqa-yi da di Lḥusima ad awem ssegzuɣ mamc ittxeddam Tamount x tmaziɣt n imaziɣen n camal n Lmeɣrib."
+  }
+]
