@@ -890,7 +890,7 @@ def build_studio_html(
         <span class="st-mark" aria-hidden="true">ⵣ</span>
         <div class="st-title-wrap">
           <h1>Tamount-TTS Studio</h1>
-          <p data-i18n="subtitle">Native Zero-Tunnel Colab Studio · Tarifit (rif) Voice Cloning &amp; 3-Script Engine</p>
+          <p data-i18n="subtitle">Interactive Colab Studio · Tarifit (rif) Voice Cloning &amp; 3-Script Engine</p>
         </div>
       </div>
       <div class="st-header-right">
@@ -1047,7 +1047,7 @@ const BOOT = {bootstrap};
 
 const I18N = {{
   en: {{
-    subtitle: 'Native Zero-Tunnel Colab Studio · Tarifit (rif) Voice Cloning & 3-Script Engine',
+    subtitle: 'Interactive Colab Studio · Tarifit (rif) Voice Cloning & 3-Script Engine',
     step1_t: '1. Choose a Voice',
     step1_k: 'BUILT-IN OR ZERO-SHOT CLONE',
     step2_t: '2. Text to Speak',
@@ -1079,7 +1079,7 @@ const I18N = {{
     female_tag: 'Female',
   }},
   ar: {{
-    subtitle: 'استوديو مدمج في كولاب بدون أنفاق خارجية · استنساخ الصوت ومحرك الأبجديات الثلاث للريفية',
+    subtitle: 'استوديو تامونت التفاعلي · استنساخ الصوت ومحرك الأبجديات الثلاث للريفية',
     step1_t: '1. اختر الصوت',
     step1_k: 'أصوات جاهزة أو استنساخ صوتك',
     step2_t: '2. النص المراد نطقه',

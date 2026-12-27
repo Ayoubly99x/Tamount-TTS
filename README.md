@@ -12,7 +12,7 @@
 
 - 🎧 **Audio Demo Website:** https://ayoubly99x.github.io/Tamount-TTS/
 - 🤗 **Model Weights (Hugging Face):** https://huggingface.co/noname19x/Tamount-TTS-rif
-- 🚀 **Interactive Colab Studio (Zero-Tunnel):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ayoubly99x/Tamount-TTS/blob/main/notebooks/Tamount_TTS_Gradio_Demo.ipynb) *(runs natively inside Colab with built-in Male & Female voices — no Gradio tunnels)*
+- 🚀 **Interactive Colab Studio:** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ayoubly99x/Tamount-TTS/blob/main/notebooks/Tamount_TTS_Gradio_Demo.ipynb) *(built-in Male & Female voices + custom cloning)*
 - 💻 **GitHub Repository:** https://github.com/Ayoubly99x/Tamount-TTS
 
 ---
