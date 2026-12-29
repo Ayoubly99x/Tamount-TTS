@@ -2,10 +2,11 @@
 
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import re
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "abbreviations.json"
+DATA_PATH = Path(os.path.abspath(__file__)).parent / "data" / "abbreviations.json"
 
 # Abbreviations that are also common lowercase English words must match uppercase in English
 _CASE_SENSITIVE_EN = {"PIN", "RAM", "SIM"}

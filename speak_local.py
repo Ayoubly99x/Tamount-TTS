@@ -1,6 +1,7 @@
 """Run Tamount-TTS (Tarifit) inference locally from Hugging Face or local weights."""
 
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -24,7 +25,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
-    here = Path(__file__).resolve().parent
+    here = Path(os.path.abspath(__file__)).parent
     for p in (str(here), str(here / "tools")):
         if p not in sys.path:
             sys.path.insert(0, p)

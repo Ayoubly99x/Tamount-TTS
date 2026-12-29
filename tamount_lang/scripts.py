@@ -2,11 +2,12 @@
 
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import re
 import unicodedata
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "script_tables.json"
+DATA_PATH = Path(os.path.abspath(__file__)).parent / "data" / "script_tables.json"
 
 _TIFINAGH_RUN_RE = re.compile(r"[\u2D30-\u2D7F]+")
 _ARABIC_WORD_RE = re.compile(

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import re
 import unicodedata
@@ -35,7 +36,7 @@ _NUMERIC_TOKEN_RE = re.compile(
     r"^(?:[$€£]?\d+(?:[.,:/-]\d+)*(?:[%٪$€£])?|[\u0660-\u0669\u06F0-\u06F9]+(?:[.,:/-][\u0660-\u0669\u06F0-\u06F9]+)*[%٪]?)$"
 )
 
-_DATA_TABLES_PATH = Path(__file__).resolve().parent / "data" / "script_tables.json"
+_DATA_TABLES_PATH = Path(os.path.abspath(__file__)).parent / "data" / "script_tables.json"
 
 
 def _norm_ar(text: str) -> str:

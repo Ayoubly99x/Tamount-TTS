@@ -114,7 +114,7 @@ def _prep_custom_audio(data_uri_or_b64: str, filename: str, cache_dir: Path) -> 
     return out_wav
 
 
-def _load_demo_voices(voices_dir: Path) -> list[dict]:
+def _load_demo_voices(voices_dir: Path, *, include_preview_uri: bool = False) -> list[dict]:
     meta_path = voices_dir / "voices.json"
     if not meta_path.is_file():
         return []
@@ -125,7 +125,8 @@ def _load_demo_voices(voices_dir: Path) -> list[dict]:
         if wav_path.is_file():
             item = dict(v)
             item["wav_path"] = str(wav_path.resolve())
-            item["preview_uri"] = _encode_audio_data_uri(wav_path, "audio/wav")
+            if include_preview_uri:
+                item["preview_uri"] = _encode_audio_data_uri(wav_path, "audio/wav")
             ready.append(item)
     return ready
 
@@ -164,10 +165,8 @@ def build_studio_html(
         ensure_ascii=False,
     )
 
-    return f"""<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Tifinagh&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<style>
+    return f"""<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Tifinagh&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
   #tamount-studio-root {{
     --paper: #FAF9F6;
     --surface: #FFFFFF;
@@ -193,6 +192,7 @@ def build_studio_html(
     --font-ar: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
     --font-tif: 'Noto Sans Tifinagh', 'Ebrima', sans-serif;
+    min-height: 620px;
     padding: 8px 4px 16px;
     font-family: var(--font-sans);
     color: var(--ink);
@@ -1134,11 +1134,9 @@ let normTimer = null;
 let genTimer = null;
 
 function resizeColabIframe() {{
-  try {{
-    if (window.google && google.colab && google.colab.output && google.colab.output.setIframeHeight) {{
-      google.colab.output.setIframeHeight(0, true, {{ maxHeight: 5000 }});
-    }}
-  }} catch (_) {{}}
+  // Intentionally left as a no-op: Colab auto-sizes the output iframe natively,
+  // whereas calling google.colab.output.setIframeHeight(0, true, ...) collapses
+  // the iframe to 0px right after initial paint.
 }}
 
 async function invokeColab(fnName, payload) {{
@@ -1228,9 +1226,9 @@ function selectVoice(id) {{
   resizeColabIframe();
 }}
 
-function toggleVoicePreview(id) {{
+async function toggleVoicePreview(id) {{
   const v = BOOT.voices.find((x) => x.id === id);
-  if (!v || !v.preview_uri) return;
+  if (!v) return;
   if (previewVoiceId === id && !previewAudio.paused) {{
     previewAudio.pause();
     previewAudio.currentTime = 0;
@@ -1238,6 +1236,15 @@ function toggleVoicePreview(id) {{
     renderVoices();
     return;
   }}
+  if (!v.preview_uri && !BOOT.demoMode) {{
+    try {{
+      const res = await invokeColab('tamount.preview_voice', {{ voice_id: id }});
+      if (res && res.ok && res.preview_uri) {{
+        v.preview_uri = res.preview_uri;
+      }}
+    }} catch (_) {{}}
+  }}
+  if (!v.preview_uri) return;
   outAudio.pause();
   previewVoiceId = id;
   previewAudio.src = v.preview_uri;
@@ -1610,16 +1617,16 @@ document.addEventListener('keydown', (e) => {{
 window.addEventListener('resize', () => {{ drawOutWave(); resizeColabIframe(); }});
 
 // Bootstrap
-document.getElementById('hw-label').textContent = BOOT.deviceLabel;
-renderVoices();
-renderPresets();
-applyPreset(0);
-setTimeout(resizeColabIframe, 250);
 try {{
-  new ResizeObserver(() => resizeColabIframe()).observe(document.getElementById('studio-shell'));
-}} catch (_) {{}}
-if (new URLSearchParams(window.location.search).get('lang') === 'ar') {{
-  setUiLang('ar');
+  document.getElementById('hw-label').textContent = BOOT.deviceLabel;
+  renderVoices();
+  renderPresets();
+  applyPreset(0);
+  if (new URLSearchParams(window.location.search).get('lang') === 'ar') {{
+    setUiLang('ar');
+  }}
+}} catch (err) {{
+  showError('Studio init error: ' + (err && err.message ? err.message : String(err)));
 }}
 </script>
 </div>"""
@@ -1811,6 +1818,18 @@ def launch_studio(tts, voices_dir: str | Path, output_dir: str | Path | None = N
                 "error_ar": f"حدث خطأ أثناء التوليد: {exc}",
             })
 
+    def _cb_preview_voice(payload: dict):
+        try:
+            vid = str(payload.get("voice_id") or "")
+            v = voice_map.get(vid)
+            if not v:
+                return JSON({"ok": False, "error_en": f"Unknown voice '{vid}'."})
+            if not v.get("preview_uri"):
+                v["preview_uri"] = _encode_audio_data_uri(Path(v["wav_path"]), "audio/wav")
+            return JSON({"ok": True, "preview_uri": v["preview_uri"]})
+        except Exception as exc:
+            return JSON({"ok": False, "error_en": str(exc)})
+
     def _cb_download_wav(payload: dict):
         try:
             target = Path(str(payload.get("wav_path") or "")).resolve()
@@ -1822,6 +1841,7 @@ def launch_studio(tts, voices_dir: str | Path, output_dir: str | Path | None = N
             return JSON({"ok": False, "error_en": str(exc)})
 
     colab_output.register_callback("tamount.preview_norm", _cb_preview_norm)
+    colab_output.register_callback("tamount.preview_voice", _cb_preview_voice)
     colab_output.register_callback("tamount.synthesize", _cb_synthesize)
     colab_output.register_callback("tamount.download_wav", _cb_download_wav)
 

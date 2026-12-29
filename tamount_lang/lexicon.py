@@ -1,11 +1,12 @@
 """Personal pronunciation lexicon loader and applier preserving punctuation."""
 
 import json
+import os
 from pathlib import Path
 import re
 import unicodedata
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "user_lexicon.json"
+DATA_PATH = Path(os.path.abspath(__file__)).parent / "data" / "user_lexicon.json"
 
 
 def load_lexicon(path: str | Path | None = None) -> dict:

@@ -19,6 +19,7 @@ Example:
 from __future__ import annotations
 
 from collections.abc import Iterator
+import os
 from pathlib import Path
 import random
 import sys
@@ -30,7 +31,8 @@ import torch
 
 
 def _ensure_local_imports(repo_dir: Path) -> None:
-    for candidate in (repo_dir, repo_dir / "tools", Path(__file__).resolve().parent, Path(__file__).resolve().parent / "tools"):
+    here = Path(os.path.abspath(__file__)).parent
+    for candidate in (repo_dir, repo_dir / "tools", here, here / "tools"):
         if candidate.is_dir():
             s = str(candidate)
             if s not in sys.path:
