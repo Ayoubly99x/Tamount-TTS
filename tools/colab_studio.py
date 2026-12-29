@@ -946,7 +946,7 @@ def build_studio_html(
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title" data-i18n="step3_t">3. Synthesis Controls</span>
-            <span class="step-label">OMNIVOICE · RIF</span>
+            <span class="step-label">TAMOUNT · RIF</span>
           </div>
           <div class="settings-grid">
             <div class="ctrl-box">
